@@ -36,6 +36,9 @@
             android:name=".reminders.ActivityReminderReceiver"
             android:exported="false" />
         <receiver
+            android:name=".reminders.StretchGoalNudgeReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".reminders.ReminderReceiver"
             android:exported="false">
             <intent-filter>

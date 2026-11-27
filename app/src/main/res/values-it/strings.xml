@@ -303,6 +303,8 @@
     <string name="reminder_new_week_title">Nuova settimana</string>
     <string name="reminder_new_week_body">Scegli il piano di allenamento di questa settimana.</string>
     <string name="reminder_last_day">Ultimo giorno della settimana</string>
+    <string name="stretch_nudge_title">Hai completato tutti gli obiettivi della settimana</string>
+    <string name="stretch_nudge_body">Questa settimana c\'è ancora tempo. Vuoi aggiungere qualcosa in più?</string>
     <plurals name="reminder_days_left">
         <item quantity="one">Manca %d giorno questa settimana</item>
         <item quantity="other">Mancano %d giorni questa settimana</item>

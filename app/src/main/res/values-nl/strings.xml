@@ -298,6 +298,8 @@
     <string name="reminder_new_week_title">Nieuwe week</string>
     <string name="reminder_new_week_body">Kies het trainingsplan voor deze week.</string>
     <string name="reminder_last_day">Laatste dag van de week</string>
+    <string name="stretch_nudge_title">Je hebt alle doelen van deze week gehaald</string>
+    <string name="stretch_nudge_body">Er is nog tijd deze week. Wil je iets extra\'s toevoegen?</string>
     <plurals name="reminder_days_left">
         <item quantity="one">Nog %d dag deze week</item>
         <item quantity="other">Nog %d dagen deze week</item>

@@ -16,6 +16,7 @@ import com.knightindustries.knighttraining.core.store.GoalCompletionSnapshot
 import com.knightindustries.knighttraining.core.store.observeWeeklySurface
 import com.knightindustries.knighttraining.feedback.Feedback
 import com.knightindustries.knighttraining.feedback.FeedbackEvent
+import com.knightindustries.knighttraining.reminders.StretchGoalNudgeScheduler
 import com.knightindustries.knighttraining.widget.WidgetStyle
 import android.util.Log
 import com.knightindustries.knighttraining.core.lichess.LichessClient
@@ -51,7 +52,7 @@ class KnightTrainingApplication : Application() {
         }
         // The widgets redraw whenever the week changes, like iOS's widget writer off the same
         // surface. Every way a goal moves lands here too, so this is where a goal is heard
-        // crossing its target.
+        // crossing its target, and where the "add more" nudge is armed or called off.
         container.appScope.launch {
             val firstLaunch = container.preferences.firstLaunch()
             var lastCompletion: GoalCompletionSnapshot? = null
@@ -60,6 +61,7 @@ class KnightTrainingApplication : Application() {
                 if (GoalCompletionSnapshot.isMoment(lastCompletion, completion)) container.feedback.playSound(FeedbackEvent.GoalCompleted)
                 lastCompletion = completion
                 WidgetStyle.updateAll(this@KnightTrainingApplication)
+                StretchGoalNudgeScheduler.refresh(this@KnightTrainingApplication, surface)
             }
         }
     }

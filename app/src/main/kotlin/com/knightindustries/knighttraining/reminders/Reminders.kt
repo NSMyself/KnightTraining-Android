@@ -37,6 +37,8 @@ object ReminderScheduler {
         val alarms = context.getSystemService(AlarmManager::class.java)
         val pending = alarmIntent(context)
         alarms.cancel(pending)
+        // The "add more" nudge follows the same switch, so every settings change refreshes it too.
+        StretchGoalNudgeScheduler.refresh(context)
         val next = schedule.upcomingOccurrences(Instant.now(), 1, WeekCalendar.system()).firstOrNull() ?: return
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), pending)
     }
