@@ -63,6 +63,9 @@ android {
         release {
             buildConfigField("String", "CERBERUS_API_KEY", "\"\"")
             signingConfig = signingConfigs.findByName("release")
+            // Native symbols for the libraries' native code (the bundled SQLite, ML Kit), packed
+            // into the bundle so Play can read crashes inside them. Needs the NDK installed.
+            ndk { debugSymbolLevel = "FULL" }
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
