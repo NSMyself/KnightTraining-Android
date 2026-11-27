@@ -429,6 +429,11 @@
     <string name="suggest_less_time">Weniger Zeit</string>
     <string name="suggest_more_time">Mehr Zeit</string>
     <string name="suggest_focus">Woran willst du arbeiten?</string>
+    <string name="suggest_note">Sonst noch etwas? (optional)</string>
+    <string name="suggest_note_hint">z. B. Ich verliere ständig gewonnene Endspiele</string>
+    <string name="suggest_reason_coach_focus">Der Schwerpunkt deines Trainers, „%s“, wurde berücksichtigt.</string>
+    <string name="suggest_reason_note_skipped">Deine Notiz wurde nicht gelesen: Das Modell auf dem Gerät hat gerade nicht geantwortet. Wähle stattdessen oben, woran du arbeiten willst.</string>
+    <string name="suggest_reason_note_no_focus">Deine Notiz nennt keinen Trainingsbereich, daher ändert sie den Plan nicht.</string>
     <string name="suggest_rating">Deine Wertungszahl (optional)</string>
     <string name="suggest_rating_hint">z. B. 1450</string>
     <string name="suggest_go">Meinen Plan vorschlagen</string>

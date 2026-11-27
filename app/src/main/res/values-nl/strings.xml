@@ -429,6 +429,11 @@
     <string name="suggest_less_time">Minder tijd</string>
     <string name="suggest_more_time">Meer tijd</string>
     <string name="suggest_focus">Waar wil je aan werken?</string>
+    <string name="suggest_note">Nog iets? (optioneel)</string>
+    <string name="suggest_note_hint">bijv. Ik verlies steeds gewonnen eindspelen</string>
+    <string name="suggest_reason_coach_focus">Er is rekening gehouden met de focus van je trainer, „%s”.</string>
+    <string name="suggest_reason_note_skipped">Je notitie is niet gelezen: het model op je toestel gaf nu geen antwoord. Kies hierboven waar je aan wilt werken.</string>
+    <string name="suggest_reason_note_no_focus">Je notitie noemt geen trainingsonderdeel, dus het plan is niet aangepast.</string>
     <string name="suggest_rating">Je rating (optioneel)</string>
     <string name="suggest_rating_hint">bijv. 1450</string>
     <string name="suggest_go">Stel mijn plan voor</string>

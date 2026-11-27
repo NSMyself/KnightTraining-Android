@@ -441,6 +441,11 @@
     <string name="suggest_less_time">Meno tempo</string>
     <string name="suggest_more_time">Più tempo</string>
     <string name="suggest_focus">Su cosa vuoi lavorare?</string>
+    <string name="suggest_note">Altro? (facoltativo)</string>
+    <string name="suggest_note_hint">ad es. Continuo a perdere finali vinti</string>
+    <string name="suggest_reason_coach_focus">Si è tenuto conto del focus del tuo coach, “%s”.</string>
+    <string name="suggest_reason_note_skipped">La tua nota non è stata letta: il modello sul dispositivo non ha risposto ora. Scegli invece qui sopra su cosa vuoi lavorare.</string>
+    <string name="suggest_reason_note_no_focus">La tua nota non indica un\'area di allenamento, quindi non ha cambiato il piano.</string>
     <string name="suggest_rating">Il tuo punteggio (facoltativo)</string>
     <string name="suggest_rating_hint">ad es. 1450</string>
     <string name="suggest_go">Suggerisci il mio piano</string>

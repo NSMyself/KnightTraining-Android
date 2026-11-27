@@ -2195,5 +2195,23 @@
   "it": "Informazioni",
   "de": "Über",
   "fr": "À propos"
+ },
+ "suggest_note": {
+  "pt-PT": "Mais alguma coisa? (opcional)",
+  "es": "¿Algo más? (opcional)",
+  "pt-BR": "Mais alguma coisa? (opcional)",
+  "nl": "Nog iets? (optioneel)",
+  "it": "Altro? (facoltativo)",
+  "de": "Sonst noch etwas? (optional)",
+  "fr": "Autre chose ? (facultatif)"
+ },
+ "suggest_reason_note_skipped": {
+  "pt-PT": "A tua nota não foi lida: o modelo no dispositivo não respondeu agora. Escolhe antes acima em que queres trabalhar.",
+  "es": "Tu nota no se leyó: el modelo del dispositivo no respondió ahora. Mejor elige arriba en qué quieres trabajar.",
+  "pt-BR": "Sua nota não foi lida: o modelo no dispositivo não respondeu agora. Escolha acima no que você quer trabalhar.",
+  "nl": "Je notitie is niet gelezen: het model op je toestel gaf nu geen antwoord. Kies hierboven waar je aan wilt werken.",
+  "it": "La tua nota non è stata letta: il modello sul dispositivo non ha risposto ora. Scegli invece qui sopra su cosa vuoi lavorare.",
+  "de": "Deine Notiz wurde nicht gelesen: Das Modell auf dem Gerät hat gerade nicht geantwortet. Wähle stattdessen oben, woran du arbeiten willst.",
+  "fr": "Ta note n'a pas été lue : le modèle sur l'appareil n'a pas répondu pour l'instant. Choisis plutôt ci-dessus sur quoi tu veux travailler."
  }
 }

@@ -484,6 +484,11 @@
     <string name="suggest_less_time">Less time</string>
     <string name="suggest_more_time">More time</string>
     <string name="suggest_focus">What do you want to work on?</string>
+    <string name="suggest_note">Anything else? (optional)</string>
+    <string name="suggest_note_hint">e.g. I keep losing won endgames</string>
+    <string name="suggest_reason_coach_focus">Your coach\'s focus, “%s”, was taken into account.</string>
+    <string name="suggest_reason_note_skipped">Your note wasn\'t read: the on-device model couldn\'t answer just now. Choose what you want to work on above instead.</string>
+    <string name="suggest_reason_note_no_focus">Your note didn\'t point at a training area, so it didn\'t change the plan.</string>
     <string name="suggest_rating">Your rating (optional)</string>
     <string name="suggest_rating_hint">e.g. 1450</string>
     <string name="suggest_site_chesscom" translatable="false">Chess.com</string>

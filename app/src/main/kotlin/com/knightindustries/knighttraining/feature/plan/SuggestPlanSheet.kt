@@ -63,6 +63,8 @@ import com.knightindustries.knighttraining.ui.activityName
 import com.knightindustries.knighttraining.ui.blockTitle
 import com.knightindustries.knighttraining.ui.durationText
 import com.knightindustries.knighttraining.ui.targetText
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.size
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.UUID
@@ -74,8 +76,9 @@ private const val WEEKLY_MINUTES_STEP = 30
 /**
  * "Suggest a plan" (iOS `SuggestPlanSheet`): weekly time, focus areas and a rating in; a plan sized
  * by [PlanSuggestionEngine] out, which joins the builder as ordinary, editable blocks. The engine
- * sets every number. The free-text note iOS reads with Apple Intelligence waits for an on-device
- * model here, so it's left out rather than shown and ignored.
+ * sets every number. The free-text note is read by Gemini Nano where it's available (and the coach
+ * may run), iOS's `FocusNoteInterpreter`; elsewhere the field isn't offered, rather than shown and
+ * ignored.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -93,6 +96,14 @@ fun SuggestPlanSheet(
     var onLichess by rememberSaveable { mutableStateOf(false) }
     var rapid by rememberSaveable { mutableStateOf(false) }
     var suggestion by remember { mutableStateOf<PlanSuggestion?>(null) }
+    var note by rememberSaveable { mutableStateOf("") }
+    var canReadNote by remember { mutableStateOf(false) }
+    var generating by remember { mutableStateOf(false) }
+    // What the last generate made of the note: `null` codes when it wasn't read.
+    var noteCodes by remember { mutableStateOf<List<String>?>(null) }
+    var noteSkipped by remember { mutableStateOf(false) }
+    var coachFocusRead by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { canReadNote = container.weeklyTipService.canReadNote() }
     val resourceTitles = history?.activeResources.orEmpty().associate { it.resourceId to it.title }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -129,6 +140,18 @@ fun SuggestPlanSheet(
                     }
                 }
 
+                if (canReadNote) {
+                    Label(stringResource(R.string.suggest_note))
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        placeholder = { Text(stringResource(R.string.suggest_note_hint)) },
+                        minLines = 1,
+                        maxLines = 4,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
                 // A connected Lichess account already gives the rating.
                 if (history != null && history?.lichessRating == null) {
                     Label(stringResource(R.string.suggest_rating))
@@ -156,12 +179,34 @@ fun SuggestPlanSheet(
                             rapid -> RatingScale.CHESS_COM_RAPID
                             else -> RatingScale.CHESS_COM_BLITZ
                         }
-                        val request = PlanSuggestionRequest(weeklyMinutes, ratingText.toIntOrNull(), scale, focus)
-                        suggestion = PlanSuggestionEngine.suggest(request, history ?: PlanSuggestionHistory())
+                        val known = history ?: PlanSuggestionHistory()
+                        generating = true
+                        scope.launch {
+                            // The note (and the coach's accepted focus) adds areas to the chips' (iOS `generate`).
+                            var areas = focus
+                            noteCodes = null
+                            noteSkipped = false
+                            coachFocusRead = false
+                            val hasNote = canReadNote && note.isNotBlank()
+                            if (canReadNote && (hasNote || known.coachFocus != null)) {
+                                val read = container.weeklyTipService.readNote(if (hasNote) note else "", known.coachFocus)
+                                if (read != null) {
+                                    noteCodes = read
+                                    coachFocusRead = known.coachFocus != null
+                                    areas = areas + read.filter { it !in areas }
+                                } else {
+                                    noteSkipped = hasNote
+                                }
+                            }
+                            suggestion = PlanSuggestionEngine.suggest(PlanSuggestionRequest(weeklyMinutes, ratingText.toIntOrNull(), scale, areas), known)
+                            generating = false
+                        }
                     },
-                    enabled = history != null,
+                    enabled = history != null && !generating,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                ) { Text(stringResource(R.string.suggest_go)) }
+                ) {
+                    if (generating) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.suggest_go))
+                }
             } else {
                 Text(stringResource(R.string.suggest_result_title), style = MaterialTheme.typography.titleLarge)
                 Text(
@@ -180,8 +225,16 @@ fun SuggestPlanSheet(
                         )
                     }
                 }
-                result.reasons.forEach { reason ->
-                    Text("• " + reasonText(reason), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val noteLines = buildList {
+                    history?.coachFocus?.takeIf { coachFocusRead }?.let { add(stringResource(R.string.suggest_reason_coach_focus, it)) }
+                    if (noteSkipped) {
+                        add(stringResource(R.string.suggest_reason_note_skipped))
+                    } else if (noteCodes?.isEmpty() == true && note.isNotBlank()) {
+                        add(stringResource(R.string.suggest_reason_note_no_focus))
+                    }
+                }
+                (result.reasons.map { reasonText(it) } + noteLines).forEach { line ->
+                    Text("• $line", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 result.course?.let { course ->
                     LaunchedEffect(course.catalogCourseId) { container.track(AnalyticsEvent.PLAN_COURSE_SUGGESTION_SHOWN) }

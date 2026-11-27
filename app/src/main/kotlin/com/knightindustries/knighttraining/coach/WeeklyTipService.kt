@@ -11,6 +11,7 @@ import com.knightindustries.knighttraining.core.store.weeklyReview
 import kotlinx.coroutines.launch
 import com.knightindustries.knighttraining.core.coach.CoachTargetChange
 import com.knightindustries.knighttraining.core.coach.CoachingSuggestion
+import com.knightindustries.knighttraining.core.coach.FocusNoteInterpreter
 import com.knightindustries.knighttraining.core.coach.LichessPuzzleStatus
 import com.knightindustries.knighttraining.core.coach.ModelGate
 import com.knightindustries.knighttraining.core.coach.WeeklyTip
@@ -159,6 +160,20 @@ class WeeklyTipService(private val container: AppContainer, private val model: G
         } catch (failure: LichessException) {
             null
         }
+    }
+
+    /**
+     * Whether "Suggest a plan" can read a free-text note right now (iOS `FocusNoteInterpreter
+     * .isAvailable`): Gemini Nano ready on this phone, in builds where the coach may run (ML Kit
+     * is unchecked under R8, so not release yet). The field is only offered when it is: a note
+     * that's then ignored would be a broken promise.
+     */
+    suspend fun canReadNote(): Boolean =
+        BuildEnvironment.allowsExperimentalFeatures && model.availability(container.appScope) is GeminiNano.Availability.Ready
+
+    /** The focus codes in [note] and the coach's accepted focus; `null` when the model couldn't say. */
+    suspend fun readNote(note: String, coachFocus: String?): List<String>? = withTimeoutOrNull(TIMEOUT_MILLIS) {
+        FocusNoteInterpreter(model) { message, failure -> Log.w(TAG, message, failure) }.focusCodes(note, coachFocus)
     }
 
     /** Starts the three-month wait once a "work with a coach" tip has actually been shown. */
