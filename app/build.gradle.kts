@@ -29,7 +29,6 @@ val cerberusApiKey: String = rootProject.file("local.properties").takeIf { it.ex
     ?.let { file -> Properties().also { properties -> file.inputStream().use { properties.load(it) } } }
     ?.getProperty("cerberus.apiKey").orEmpty()
 
-
 android {
     namespace = "com.knightindustries.knighttraining"
     // Current AndroidX requires compiling against 37; targetSdk (runtime behaviour) stays at 36.

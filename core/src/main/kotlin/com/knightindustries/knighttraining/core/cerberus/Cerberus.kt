@@ -32,7 +32,16 @@ data class CerberusMetadata(
     val osVersion: String,
     val deviceModel: String,
     val sentAt: String,
-)
+    /**
+     * Which app sent it. Cerberus only infers iOS from an iPhone/iPad model, so without this an
+     * Android report reads as "unknown platform". Optional on the server; nothing depends on it.
+     */
+    val platform: String = PLATFORM,
+) {
+    companion object {
+        const val PLATFORM = "android"
+    }
+}
 
 /** Why a report didn't go, worded like iOS's (shown in the debug menu as is). */
 sealed class CerberusException(message: String) : Exception(message) {
@@ -114,7 +123,9 @@ class CerberusClient(
 
         fun diagnosticsFields(note: String, metadata: CerberusMetadata): Map<String, String> = mapOf(
             "note" to note,
+            // The same id the coach runs carry, so an upload can be matched to them.
             "installId" to metadata.installId,
+            "platform" to metadata.platform,
             "appVersion" to metadata.appVersion,
             "buildNumber" to metadata.buildNumber,
             "osVersion" to metadata.osVersion,
@@ -138,6 +149,8 @@ data class CoachTipReport(
     val osVersion: String,
     val deviceModel: String,
     val sentAt: String,
+    /** "android": see [CerberusMetadata.platform]. */
+    val platform: String,
     /** "approved" or "rejected". */
     val outcome: String,
     val prompt: String? = null,
@@ -170,6 +183,7 @@ data class CoachTipReport(
                 osVersion = metadata.osVersion,
                 deviceModel = metadata.deviceModel,
                 sentAt = metadata.sentAt,
+                platform = metadata.platform,
                 outcome = if (outcome is WeeklyTipCoach.Outcome.Approved) "approved" else "rejected",
                 prompt = outcome.prompt,
                 tip = outcome.suggestion.tip,

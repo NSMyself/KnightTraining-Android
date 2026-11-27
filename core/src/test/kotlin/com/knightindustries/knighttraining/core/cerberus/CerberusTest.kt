@@ -38,6 +38,23 @@ class CerberusTest {
         assertFalse("languageName" in json)
         assertFalse("rejectionReason" in json)
         assertEquals("install-1", json["installId"]!!.jsonPrimitive.content)
+        assertEquals("android", json["platform"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun theCoachReportsExactBody() {
+        val outcome = WeeklyTipCoach.Outcome.Approved(
+            prompt = "context", suggestion = WeeklyTipSuggestion("Play rapid", "playing", 5, "rapid games"),
+            verdict = WeeklyTipVerdict(reason = "fine", isChessRelated = true), coachDuration = 1500.milliseconds, verifyDuration = 250.milliseconds,
+        )
+        assertEquals(
+            """{"installId":"install-1","appVersion":"0.1.0","buildNumber":"1","osVersion":"16","deviceModel":"Pixel 9",""" +
+                """"sentAt":"2026-11-27T10:00:00Z","platform":"android","outcome":"approved","prompt":"context","tip":"Play rapid",""" +
+                """"activityTypeCode":"playing","suggestedTargetValue":5,"focus":"rapid games","coachDurationSeconds":1.5,"verifyDurationSeconds":0.25,""" +
+                """"verdict":{"reason":"fine","isChessRelated":true,"isSound":false,"isPolite":false,"recommendsBannedTimeControl":false,""" +
+                """"justRepeatsWishIDone":false,"focusIsGrounded":false,"isSpecific":false,"isActionable":false}}""",
+            CoachTipReport.of(outcome, null, metadata).toJson(),
+        )
     }
 
     @Test
@@ -55,10 +72,14 @@ class CerberusTest {
     fun aCoachReportIsPostedWithTheBearerKey() = runTest {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(200).setBody("""{"id":42,"status":"stored"}"""))
-            val id = CerberusClient("secret", server.url("/").toString()).sendCoachTip("""{"outcome":"approved"}""")
+            val outcome = WeeklyTipCoach.Outcome.Rejected("context", WeeklyTipSuggestion("Play blitz"), null, "Recommends blitz", 900.milliseconds)
+            val id = CerberusClient("secret", server.url("/").toString()).sendCoachTip(CoachTipReport.of(outcome, null, metadata).toJson())
             assertEquals(42, id)
             val request = server.takeRequest()
             assertEquals("/chess/coach-tips", request.path)
+            val sent = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+            assertEquals("android", sent["platform"]!!.jsonPrimitive.content)
+            assertEquals("install-1", sent["installId"]!!.jsonPrimitive.content)
             assertEquals("Bearer secret", request.getHeader("Authorization"))
         }
     }
@@ -75,8 +96,18 @@ class CerberusTest {
                 val request = server.takeRequest()
                 assertEquals("/chess/diagnostics", request.path)
                 val body = request.body.readUtf8()
-                listOf("name=\"note\"", "name=\"installId\"", "name=\"deviceName\"", "filename=\"diagnostics.sqlite\"", "filename=\"diagnostics.log\"", "a log line")
-                    .forEach { assertTrue(it, it in body) }
+                // Every part's name in order, and each text field's value.
+                val names = Regex("""; name="([^"]+)"""").findAll(body).map { it.groupValues[1] }.toList()
+                assertEquals(
+                    listOf("note", "installId", "platform", "appVersion", "buildNumber", "osVersion", "deviceModel", "deviceName", "sentAt", "database", "logs"),
+                    names,
+                )
+                fun field(name: String) = Regex("""name="$name"\r\n(?:[^\r\n]+\r\n)*\r\n([^\r\n]*)""").find(body)!!.groupValues[1]
+                assertEquals("android", field("platform"))
+                // The same id the coach report carries.
+                assertEquals(metadata.installId, field("installId"))
+                assertEquals("install-1", field("installId"))
+                listOf("filename=\"diagnostics.sqlite\"", "filename=\"diagnostics.log\"", "a log line").forEach { assertTrue(it, it in body) }
             }
         } finally {
             dir.deleteRecursively()
