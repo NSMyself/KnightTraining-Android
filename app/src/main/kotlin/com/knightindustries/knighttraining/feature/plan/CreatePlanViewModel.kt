@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.knightindustries.knighttraining.AppContainer
+import com.knightindustries.knighttraining.debug.FeatureFlag
 import com.knightindustries.knighttraining.core.model.PlanEstimate
 import com.knightindustries.knighttraining.core.model.PlanEstimator
 import com.knightindustries.knighttraining.core.model.PlanEstimatorBlock
@@ -44,6 +45,9 @@ class CreatePlanViewModel(
     private val container: AppContainer,
     private val commitsToCurrentWeek: Boolean,
 ) : ViewModel() {
+    /** "Suggest a plan", behind iOS's `suggestAPlan` flag (on; a kill switch). */
+    val canSuggest: Boolean get() = container.featureFlags.isEnabled(FeatureFlag.SUGGEST_A_PLAN)
+
     var name by mutableStateOf("")
     val blocks = mutableStateListOf<DraftBlock>()
     var isSaving by mutableStateOf(false)

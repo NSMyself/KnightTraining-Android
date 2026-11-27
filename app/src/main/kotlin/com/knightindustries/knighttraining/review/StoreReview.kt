@@ -12,6 +12,7 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewInfo
 import com.knightindustries.knighttraining.AppContainer
+import com.knightindustries.knighttraining.debug.FeatureFlag
 import com.knightindustries.knighttraining.BuildConfig
 import com.knightindustries.knighttraining.KnightTrainingApplication
 import com.knightindustries.knighttraining.core.model.ReviewRequestPolicy
@@ -28,12 +29,6 @@ import kotlin.math.sqrt
  * StoreKit's, is a request: it may show nothing, and the celebration never depends on it.
  */
 object StoreReview {
-    /**
-     * Off, like iOS's `reviewRequests` flag (default off: a kill switch until the asking is proven
-     * in production). Turn on together with iOS.
-     */
-    const val IS_ENABLED = false
-
     private var foregroundSince: Instant? = null
 
     /** iOS's `SessionEngagementTracker`: how long the app has been in front this time. */
@@ -47,8 +42,11 @@ object StoreReview {
 
     /** Evaluates the policy for a completed week with [streak] and, if it says so, launches Play's review flow. */
     suspend fun maybeAsk(activity: Activity, streak: Int) {
-        if (!IS_ENABLED) return
-        val preferences = (activity.application as KnightTrainingApplication).let { AppContainer.from(it) }.preferences
+        // iOS's `reviewRequests` flag, off by default: a kill switch until asking is proven in
+        // production. Turn its default on together with iOS.
+        val container = (activity.application as KnightTrainingApplication).let { AppContainer.from(it) }
+        if (!container.featureFlags.isEnabled(FeatureFlag.REVIEW_REQUESTS)) return
+        val preferences = container.preferences
         val state = preferences.reviewState()
         val now = Instant.now()
         val decision = ReviewRequestPolicy.evaluate(

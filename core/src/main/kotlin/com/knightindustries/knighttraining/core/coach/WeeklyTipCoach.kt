@@ -84,6 +84,9 @@ class WeeklyTipCoach(private val model: LanguageModel) {
             override val suggestion: WeeklyTipSuggestion,
             val verdict: WeeklyTipVerdict?,
             val reason: String,
+            val coachDuration: Duration = Duration.ZERO,
+            /** Zero when a backstop caught it before the reviewer ran (iOS). */
+            val verifyDuration: Duration = Duration.ZERO,
         ) : Outcome
     }
 
@@ -107,7 +110,7 @@ class WeeklyTipCoach(private val model: LanguageModel) {
         val tip = ask(coachInstructions(languageName), context, SUGGESTION_SCHEMA, WeeklyTipSuggestion.serializer())
         val coachDuration = coachStart.elapsedNow()
 
-        fun rejected(reason: String) = Outcome.Rejected(context, tip, null, reason)
+        fun rejected(reason: String) = Outcome.Rejected(context, tip, null, reason, coachDuration)
         bannedTimeControl(tip.tip)?.let {
             return rejected("Recommended $it, which this app doesn't consider suitable for serious improvement — rejected before review.")
         }
@@ -128,7 +131,7 @@ class WeeklyTipCoach(private val model: LanguageModel) {
         val repeatsWish = reallyRepeatsWishIDone(input.review?.wishIDone, verdict.justRepeatsWishIDone)
         val passes = verdict.isChessRelated && verdict.isSound && verdict.isPolite && verdict.isSpecific && verdict.isActionable &&
             !verdict.recommendsBannedTimeControl && !repeatsWish
-        if (!passes) return Outcome.Rejected(context, tip, verdict, verdict.reason.ifBlank { "Didn't pass review." })
+        if (!passes) return Outcome.Rejected(context, tip, verdict, verdict.reason.ifBlank { "Didn't pass review." }, coachDuration, verifyDuration)
         return Outcome.Approved(context, tip, verdict, coachDuration, verifyDuration)
     }
 

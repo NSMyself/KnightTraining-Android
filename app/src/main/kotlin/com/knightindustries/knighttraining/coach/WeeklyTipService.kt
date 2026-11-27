@@ -2,7 +2,13 @@ package com.knightindustries.knighttraining.coach
 
 import android.util.Log
 import com.knightindustries.knighttraining.AppContainer
-import com.knightindustries.knighttraining.BuildConfig
+import com.knightindustries.knighttraining.debug.BuildEnvironment
+import com.knightindustries.knighttraining.debug.FeatureFlag
+import com.knightindustries.knighttraining.core.model.WeekCalendar
+import com.knightindustries.knighttraining.core.store.activitiesWithNotes
+import com.knightindustries.knighttraining.core.store.weeklyPlan
+import com.knightindustries.knighttraining.core.store.weeklyReview
+import kotlinx.coroutines.launch
 import com.knightindustries.knighttraining.core.coach.CoachTargetChange
 import com.knightindustries.knighttraining.core.coach.CoachingSuggestion
 import com.knightindustries.knighttraining.core.coach.LichessPuzzleStatus
@@ -13,6 +19,7 @@ import com.knightindustries.knighttraining.core.lichess.LichessException
 import com.knightindustries.knighttraining.core.model.Activity
 import com.knightindustries.knighttraining.core.model.WeeklyPlan
 import com.knightindustries.knighttraining.core.model.WeeklyReview
+import com.knightindustries.knighttraining.core.store.CoachingGateResult
 import com.knightindustries.knighttraining.core.store.coachingGate
 import com.knightindustries.knighttraining.core.store.lichessAccount
 import com.knightindustries.knighttraining.core.store.recentCompletedActivities
@@ -31,7 +38,8 @@ class WeeklyTipService(private val container: AppContainer, private val model: G
      * Debug builds only for now, like iOS's DEBUG/TestFlight gate: the pipeline is unproven on
      * Gemini Nano, and its quality needs evaluating on a real phone before anyone else sees it.
      */
-    val isEnabledInThisBuild: Boolean get() = BuildConfig.DEBUG
+    val isEnabledInThisBuild: Boolean
+        get() = BuildEnvironment.allowsExperimentalFeatures && container.featureFlags.isEnabled(FeatureFlag.WEEKLY_COACH_TIP)
 
     /** A tip, or why there isn't one: developer-facing, shown in debug builds only. */
     sealed interface Result {
@@ -67,6 +75,60 @@ class WeeklyTipService(private val container: AppContainer, private val model: G
     }
 
     private suspend fun run(plan: WeeklyPlan, review: WeeklyReview, notedActivities: List<Activity>, lastWeekFocus: String?): Result {
+        val (outcome, languageName, gateResult) = coach(plan, review, notedActivities, lastWeekFocus)
+        // Every run, approved or not, goes to Cerberus for review elsewhere (iOS); never waited on.
+        container.appScope.launch { container.diagnostics.reportCoachRun(outcome, languageName) }
+        val approved = outcome as? WeeklyTipCoach.Outcome.Approved
+            ?: return Result.Silent("tip rejected: ${(outcome as WeeklyTipCoach.Outcome.Rejected).reason}")
+        val suggestion = approved.suggestion
+        val target = CoachTargetChange.resolve(suggestion.activityTypeCode, suggestion.suggestedTargetValue, plan)
+        return Result.Tip(
+            WeeklyTip(
+                text = suggestion.tip,
+                focus = WeeklyTipCoach.acceptedFocus(suggestion, approved.verdict),
+                targetActivityTypeCode = target?.activityTypeCode,
+                targetValue = target?.value,
+                suggestsCoach = gateResult.gate.suggestion != null && CoachingSuggestion.mentionsCoach(suggestion.tip, languageName),
+            ),
+        )
+    }
+
+    /** One run of the coach, with the language it wrote in and the coaching gate it saw. */
+    private data class Run(val outcome: WeeklyTipCoach.Outcome, val languageName: String?, val gateResult: CoachingGateResult)
+
+    /**
+     * The debug menu's "Ask the coach" (iOS `askLLMForWeeklyTip`): runs it now on last week's plan
+     * and review, or this week's, waits for the Cerberus report, and returns all of it.
+     */
+    suspend fun debugRun(): DebugRun {
+        val store = container.store
+        val calendar = WeekCalendar.system()
+        val thisWeek = calendar.weekStart(Instant.now())
+        val plan = store.weeklyPlan(thisWeek.minusWeeks(1)) ?: store.weeklyPlan(thisWeek)
+            ?: return DebugRun.Failed("No plan last week or this week to coach.")
+        when (val availability = model.availability(container.appScope)) {
+            is GeminiNano.Availability.Ready -> Unit
+            GeminiNano.Availability.Downloading -> return DebugRun.Failed("The model is still downloading.")
+            is GeminiNano.Availability.Unavailable -> return DebugRun.Failed(availability.reason)
+        }
+        val review = store.weeklyReview(plan.id) ?: WeeklyReview(weeklyPlanId = plan.id)
+        val noted = store.activitiesWithNotes(calendar.startOf(plan.weekStart), calendar.startOf(plan.nextWeekStart))
+        return try {
+            val run = coach(plan, review, noted, store.weeklyPlan(plan.weekStart.minusWeeks(1))?.let { store.weeklyReview(it.id)?.nextWeekFocus })
+            DebugRun.Ran(run.outcome, run.languageName, container.diagnostics.reportCoachRun(run.outcome, run.languageName))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            DebugRun.Failed(failure.message ?: failure::class.simpleName.orEmpty())
+        }
+    }
+
+    sealed interface DebugRun {
+        data class Ran(val outcome: WeeklyTipCoach.Outcome, val languageName: String?, val report: kotlin.Result<Int>) : DebugRun
+        data class Failed(val reason: String) : DebugRun
+    }
+
+    private suspend fun coach(plan: WeeklyPlan, review: WeeklyReview, notedActivities: List<Activity>, lastWeekFocus: String?): Run {
         val store = container.store
         val recent = store.recentCompletedActivities(days = 30)
         // One Lichess request at a time: the coach's month, then the streak's week.
@@ -84,19 +146,7 @@ class WeeklyTipService(private val container: AppContainer, private val model: G
             languageName,
         )
         Log.i(TAG, "Weekly coach outcome: ${outcome::class.simpleName}" + if (outcome is WeeklyTipCoach.Outcome.Rejected) " (${outcome.reason})" else "")
-        val approved = outcome as? WeeklyTipCoach.Outcome.Approved
-            ?: return Result.Silent("tip rejected: ${(outcome as WeeklyTipCoach.Outcome.Rejected).reason}")
-        val suggestion = approved.suggestion
-        val target = CoachTargetChange.resolve(suggestion.activityTypeCode, suggestion.suggestedTargetValue, plan)
-        return Result.Tip(
-            WeeklyTip(
-                text = suggestion.tip,
-                focus = WeeklyTipCoach.acceptedFocus(suggestion, approved.verdict),
-                targetActivityTypeCode = target?.activityTypeCode,
-                targetValue = target?.value,
-                suggestsCoach = gateResult.gate.suggestion != null && CoachingSuggestion.mentionsCoach(suggestion.tip, languageName),
-            ),
-        )
+        return Run(outcome, languageName, gateResult)
     }
 
     /** `null` with no Lichess account or a failed fetch; Lichess answers a month without puzzles with a 404. */

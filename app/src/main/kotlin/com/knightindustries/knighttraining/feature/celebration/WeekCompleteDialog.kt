@@ -54,7 +54,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun WeekCompleteDialog(event: WeeklyPlanCompleted, onDismiss: () -> Unit) {
-    // The one place that may ask for a store review, as on iOS (off for now: `StoreReview.IS_ENABLED`).
+    // The one place that may ask for a store review, as on iOS (off for now: the `REVIEW_REQUESTS` feature flag).
     val activity = LocalActivity.current
     LaunchedEffect(event) { activity?.let { StoreReview.maybeAsk(it, event.streakLength) } }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {

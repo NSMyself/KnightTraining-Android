@@ -26,6 +26,8 @@ import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import com.knightindustries.knighttraining.core.analytics.FantasmaTransport
 import com.knightindustries.knighttraining.core.analytics.OkHttpFantasmaTransport
 import com.knightindustries.knighttraining.data.InstallIdentity
+import com.knightindustries.knighttraining.debug.Diagnostics
+import com.knightindustries.knighttraining.debug.FeatureFlags
 import java.io.File
 import com.knightindustries.knighttraining.core.lichess.LichessClient
 import com.knightindustries.knighttraining.core.lichess.LichessSync
@@ -154,6 +156,12 @@ class AppContainer(val application: Application) {
     fun flushAnalytics() {
         appScope.launch { runCatching { analytics.flush() } }
     }
+
+    /** iOS's feature flags, overridable from the debug menu. */
+    val featureFlags = FeatureFlags(application)
+
+    /** Reports to Cerberus: debug builds' diagnostics and coach runs. */
+    val diagnostics: Diagnostics by lazy { Diagnostics(application, this) }
 
     /** The weekly coach on Gemini Nano (debug builds only for now). */
     val weeklyTipService: WeeklyTipService by lazy { WeeklyTipService(this) }

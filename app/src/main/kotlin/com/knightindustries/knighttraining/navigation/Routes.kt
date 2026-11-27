@@ -65,3 +65,7 @@ data object ThankYouRoute : Route
 /** Profile › About › Open-source licenses (iOS `OpenSourceLicensesSheet`). */
 @Serializable
 data object OpenSourceLicensesRoute : Route
+
+/** The debug menu (iOS `DebugMenuSheet`): debug builds only, by shaking the phone or from Profile. */
+@Serializable
+data object DebugMenuRoute : Route

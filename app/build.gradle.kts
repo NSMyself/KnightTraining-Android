@@ -20,6 +20,16 @@ val releaseSigning: Properties? = if (keystoreProperties.exists()) {
     null
 }
 
+/**
+ * Cerberus, the maintainer's backend for diagnostics and coach reports, from `cerberus.apiKey` in
+ * `local.properties` (gitignored). Debug builds only, the only ones that report; empty when unset,
+ * and the debug menu then says so.
+ */
+val cerberusApiKey: String = rootProject.file("local.properties").takeIf { it.exists() }
+    ?.let { file -> Properties().also { properties -> file.inputStream().use { properties.load(it) } } }
+    ?.getProperty("cerberus.apiKey").orEmpty()
+
+
 android {
     namespace = "com.knightindustries.knighttraining"
     // Current AndroidX requires compiling against 37; targetSdk (runtime behaviour) stays at 36.
@@ -48,7 +58,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "CERBERUS_API_KEY", "\"$cerberusApiKey\"")
+        }
         release {
+            buildConfigField("String", "CERBERUS_API_KEY", "\"\"")
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

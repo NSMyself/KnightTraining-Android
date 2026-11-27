@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.profile
 
+import com.knightindustries.knighttraining.debug.BuildEnvironment
 import com.knightindustries.knighttraining.reminders.ActivityReminderScheduler
 import androidx.compose.runtime.remember
 import androidx.compose.material3.Icon
@@ -228,6 +229,7 @@ fun ProfileScreen(
     contentPadding: PaddingValues,
     onOpenThankYou: () -> Unit = {},
     onOpenLicenses: () -> Unit = {},
+    onOpenDebugMenu: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
@@ -427,6 +429,16 @@ fun ProfileScreen(
                     headlineContent = { Text(stringResource(R.string.open_source_licenses)) },
                     modifier = Modifier.clickable(onClick = onOpenLicenses),
                 )
+                if (BuildEnvironment.allowsDebugMenu) {
+                    HorizontalDivider()
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        // Developer-facing and debug builds only, so English like the menu itself.
+                        headlineContent = { Text("Debug menu") },
+                        supportingContent = { Text("Or shake the phone") },
+                        modifier = Modifier.clickable(onClick = onOpenDebugMenu),
+                    )
+                }
             }
 
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {

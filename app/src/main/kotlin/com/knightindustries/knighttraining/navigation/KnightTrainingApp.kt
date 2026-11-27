@@ -46,6 +46,8 @@ import com.knightindustries.knighttraining.feature.resources.ResourceDetailScree
 import com.knightindustries.knighttraining.feature.resources.ResourceDetailViewModel
 import com.knightindustries.knighttraining.feature.resources.ResourcesScreen
 import com.knightindustries.knighttraining.feature.resources.ResourcesViewModel
+import com.knightindustries.knighttraining.debug.DebugMenuScreen
+import com.knightindustries.knighttraining.debug.ShakeToOpen
 import com.knightindustries.knighttraining.feature.about.OpenSourceLicensesScreen
 import com.knightindustries.knighttraining.feature.about.ThankYouScreen
 import com.knightindustries.knighttraining.feature.profile.ProfileScreen
@@ -124,6 +126,8 @@ fun KnightTrainingApp(pendingAction: String? = null, onActionHandled: () -> Unit
 @Composable
 private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
     val backStack = rememberNavBackStack(HomeRoute)
+    // Debug builds: a shake opens the debug menu from anywhere, as on iOS.
+    ShakeToOpen { if (backStack.lastOrNull() != DebugMenuRoute) backStack.add(DebugMenuRoute) }
     val top = backStack.lastOrNull()
     val application = LocalContext.current.applicationContext as Application
 
@@ -283,11 +287,19 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
                             contentPadding = padding,
                             onOpenThankYou = { backStack.add(ThankYouRoute) },
                             onOpenLicenses = { backStack.add(OpenSourceLicensesRoute) },
+                            onOpenDebugMenu = { backStack.add(DebugMenuRoute) },
                         )
                     }
                 }
                 entry<ThankYouRoute> { ThankYouScreen(onBack = { backStack.removeLastOrNull() }) }
                 entry<OpenSourceLicensesRoute> { OpenSourceLicensesScreen(onBack = { backStack.removeLastOrNull() }) }
+                entry<DebugMenuRoute> {
+                    DebugMenuScreen(
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenWeeklyReview = { backStack.add(WeeklyReviewRoute(it.toString())) },
+                        onOpenPlanThisWeek = { backStack.add(PlanThisWeekRoute) },
+                    )
+                }
                 entry<CreatePlanRoute> { route ->
                     CreatePlanScreen(
                         viewModel = appViewModel { CreatePlanViewModel(it, route.commit) },

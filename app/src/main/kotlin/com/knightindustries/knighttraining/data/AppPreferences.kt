@@ -94,6 +94,21 @@ class AppPreferences(private val context: Context) {
         return Instant.ofEpochMilli(context.dataStore.data.first()[firstLaunchKey]!!)
     }
 
+    /** Debug menu only: moves the first launch to test the first week's grace period. */
+    suspend fun debugSetFirstLaunch(at: Instant) {
+        context.dataStore.edit { it[firstLaunchKey] = at.toEpochMilli() }
+    }
+
+    /** Debug menu only: the next read stamps a fresh first launch, as on a new install. */
+    suspend fun debugResetFirstLaunch() {
+        context.dataStore.edit { it.remove(firstLaunchKey) }
+    }
+
+    /** Debug menu only: forgets which week was last reviewed, so launch offers the review again. */
+    suspend fun debugClearLastReviewedWeek() {
+        context.dataStore.edit { it.remove(lastReviewedWeekKey) }
+    }
+
     private val lastReviewedWeekKey = stringPreferencesKey("last_weekly_review_week_start")
 
     /** The week whose review was last saved, so launch offers each week's review once. */

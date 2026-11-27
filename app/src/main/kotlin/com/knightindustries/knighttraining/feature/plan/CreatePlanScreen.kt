@@ -139,9 +139,11 @@ fun CreatePlanScreen(viewModel: CreatePlanViewModel, onClose: () -> Unit, onSave
             }
             if (!viewModel.hasImportedTemplate) {
                 item {
-                    TextButton(onClick = { viewModel.loadSuggestionHistory(); suggesting = true }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
-                        Text(stringResource(R.string.suggest_plan), modifier = Modifier.padding(start = 8.dp))
+                    if (viewModel.canSuggest) {
+                        TextButton(onClick = { viewModel.loadSuggestionHistory(); suggesting = true }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
+                            Text(stringResource(R.string.suggest_plan), modifier = Modifier.padding(start = 8.dp))
+                        }
                     }
                     TextButton(onClick = { choosingPreset = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.import_template))
