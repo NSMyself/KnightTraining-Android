@@ -355,7 +355,12 @@
     <string name="delete_all_data">Eliminar todos los datos</string>
     <string name="delete_all_title">¿Eliminar todos tus datos?</string>
     <string name="delete_all_body">Todos los planes, sesiones, recursos y reflexiones se borran de este dispositivo. No se puede deshacer.</string>
-    <string name="about_version">Versión %s</string>
+    <string name="about">Acerca de</string>
+    <string name="version">Versión</string>
+    <string name="thank_you">Agradecimientos</string>
+    <string name="thank_you_body">A todas las personas que probaron las primeras versiones de Knight Training y ayudaron a darle forma con sus comentarios.</string>
+    <string name="open_source_licenses">Licencias de código abierto</string>
+    <string name="view_source">Ver código fuente</string>
     <string name="week_complete_title">Semana completada</string>
     <plurals name="week_complete_body" tools:ignore="ImpliedQuantity">
         <item quantity="one">Cumpliste el objetivo con el que te comprometiste.</item>

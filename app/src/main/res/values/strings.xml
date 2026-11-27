@@ -392,7 +392,12 @@
     <string name="delete_all_data">Delete all data</string>
     <string name="delete_all_title">Delete all your data?</string>
     <string name="delete_all_body">Every plan, session, resource and reflection is erased from this device. This can\'t be undone.</string>
-    <string name="about_version">Version %s</string>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="thank_you">Thank you</string>
+    <string name="thank_you_body">To everyone who tried early versions of Knight Training and helped shape it with their feedback.</string>
+    <string name="open_source_licenses">Open-source licenses</string>
+    <string name="view_source">View source</string>
 
     <!-- Celebration -->
     <string name="week_complete_title">Week complete</string>

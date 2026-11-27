@@ -46,6 +46,8 @@ import com.knightindustries.knighttraining.feature.resources.ResourceDetailScree
 import com.knightindustries.knighttraining.feature.resources.ResourceDetailViewModel
 import com.knightindustries.knighttraining.feature.resources.ResourcesScreen
 import com.knightindustries.knighttraining.feature.resources.ResourcesViewModel
+import com.knightindustries.knighttraining.feature.about.OpenSourceLicensesScreen
+import com.knightindustries.knighttraining.feature.about.ThankYouScreen
 import com.knightindustries.knighttraining.feature.profile.ProfileScreen
 import com.knightindustries.knighttraining.feature.profile.ProfileViewModel
 import com.knightindustries.knighttraining.ui.rememberWithNotificationPermission
@@ -279,9 +281,13 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
                             viewModel = appViewModel { ProfileViewModel(it) },
                             onRequestNotifications = rememberWithNotificationPermission(),
                             contentPadding = padding,
+                            onOpenThankYou = { backStack.add(ThankYouRoute) },
+                            onOpenLicenses = { backStack.add(OpenSourceLicensesRoute) },
                         )
                     }
                 }
+                entry<ThankYouRoute> { ThankYouScreen(onBack = { backStack.removeLastOrNull() }) }
+                entry<OpenSourceLicensesRoute> { OpenSourceLicensesScreen(onBack = { backStack.removeLastOrNull() }) }
                 entry<CreatePlanRoute> { route ->
                     CreatePlanScreen(
                         viewModel = appViewModel { CreatePlanViewModel(it, route.commit) },

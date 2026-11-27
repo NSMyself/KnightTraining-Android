@@ -222,7 +222,13 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
 /** Profile & settings: training stats, the Lichess connection, reminders. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun ProfileScreen(viewModel: ProfileViewModel, onRequestNotifications: (() -> Unit) -> Unit, contentPadding: PaddingValues) {
+fun ProfileScreen(
+    viewModel: ProfileViewModel,
+    onRequestNotifications: (() -> Unit) -> Unit,
+    contentPadding: PaddingValues,
+    onOpenThankYou: () -> Unit = {},
+    onOpenLicenses: () -> Unit = {},
+) {
     val context = LocalContext.current
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
     var pickingTime by rememberSaveable { mutableStateOf(false) }
@@ -399,18 +405,37 @@ fun ProfileScreen(viewModel: ProfileViewModel, onRequestNotifications: (() -> Un
                     headlineContent = { Text(stringResource(R.string.replay_intro)) },
                     modifier = Modifier.clickable { viewModel.replayIntro() },
                 )
+            }
+
+            // iOS Settings' About section, then Your data.
+            Text(stringResource(R.string.about), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                ListItem(
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    headlineContent = { Text(stringResource(R.string.version)) },
+                    trailingContent = { Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})") },
+                )
                 HorizontalDivider()
+                ListItem(
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    headlineContent = { Text(stringResource(R.string.thank_you)) },
+                    modifier = Modifier.clickable(onClick = onOpenThankYou),
+                )
+                HorizontalDivider()
+                ListItem(
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    headlineContent = { Text(stringResource(R.string.open_source_licenses)) },
+                    modifier = Modifier.clickable(onClick = onOpenLicenses),
+                )
+            }
+
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     headlineContent = { Text(stringResource(R.string.delete_all_data), color = MaterialTheme.colorScheme.error) },
                     modifier = Modifier.clickable { confirmingDelete = true },
                 )
             }
-            Text(
-                stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
         }
     }
 

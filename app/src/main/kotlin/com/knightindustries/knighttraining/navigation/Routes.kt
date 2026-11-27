@@ -57,3 +57,11 @@ data class EditPlanRoute(val templateId: String) : Route
 /** Planned against actual, week by week, and the daily grid (iOS `TrainingHistoryScreen`). */
 @Serializable
 data object TrainingHistoryRoute : Route
+
+/** Profile › About › Thank you (iOS `ThankYouSheet`). */
+@Serializable
+data object ThankYouRoute : Route
+
+/** Profile › About › Open-source licenses (iOS `OpenSourceLicensesSheet`). */
+@Serializable
+data object OpenSourceLicensesRoute : Route

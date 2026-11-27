@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    // Open-source licenses, read from every dependency's POM at build time (Profile › About).
+    alias(libs.plugins.aboutlibraries)
 }
 
 /**
@@ -81,6 +83,7 @@ dependencies {
     implementation(libs.reorderable)
     implementation(libs.mlkit.genai.prompt)
     implementation(libs.play.review)
+    implementation(libs.aboutlibraries.core)
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)
     implementation(platform(libs.compose.bom))

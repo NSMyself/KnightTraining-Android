@@ -2186,5 +2186,14 @@
   "it": "Promemoria degli obiettivi",
   "de": "Erinnerungen für Ziele",
   "fr": "Rappels d'objectifs"
+ },
+ "about": {
+  "pt-PT": "Sobre",
+  "es": "Acerca de",
+  "pt-BR": "Sobre",
+  "nl": "Over",
+  "it": "Informazioni",
+  "de": "Über",
+  "fr": "À propos"
  }
 }

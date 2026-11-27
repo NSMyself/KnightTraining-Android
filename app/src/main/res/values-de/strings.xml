@@ -348,7 +348,12 @@
     <string name="delete_all_data">Alle Daten löschen</string>
     <string name="delete_all_title">Alle deine Daten löschen?</string>
     <string name="delete_all_body">Alle Pläne, Einheiten, Ressourcen und Rückblicke werden von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</string>
-    <string name="about_version">Version %s</string>
+    <string name="about">Über</string>
+    <string name="version">Version</string>
+    <string name="thank_you">Danksagung</string>
+    <string name="thank_you_body">An alle, die frühe Versionen von Knight Training ausprobiert und mit ihrem Feedback mitgestaltet haben.</string>
+    <string name="open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="view_source">Quellcode ansehen</string>
     <string name="week_complete_title">Woche geschafft</string>
     <plurals name="week_complete_body" tools:ignore="ImpliedQuantity">
         <item quantity="one">Du hast das Ziel erreicht, das du dir vorgenommen hattest.</item>

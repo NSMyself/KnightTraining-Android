@@ -348,7 +348,12 @@
     <string name="delete_all_data">Alle gegevens verwijderen</string>
     <string name="delete_all_title">Al je gegevens verwijderen?</string>
     <string name="delete_all_body">Alle plannen, sessies, bronnen en reflecties worden van dit apparaat gewist. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="about_version">Versie %s</string>
+    <string name="about">Over</string>
+    <string name="version">Versie</string>
+    <string name="thank_you">Met dank aan</string>
+    <string name="thank_you_body">Aan iedereen die vroege versies van Knight Training heeft uitgeprobeerd en met feedback heeft helpen vormgeven.</string>
+    <string name="open_source_licenses">Opensourcelicenties</string>
+    <string name="view_source">Broncode bekijken</string>
     <string name="week_complete_title">Week voltooid</string>
     <plurals name="week_complete_body" tools:ignore="ImpliedQuantity">
         <item quantity="one">Je hebt het doel gehaald dat je had vastgelegd.</item>
