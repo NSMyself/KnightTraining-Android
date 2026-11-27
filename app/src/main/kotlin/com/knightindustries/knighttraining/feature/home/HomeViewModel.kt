@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.home
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import com.knightindustries.knighttraining.reminders.ActivityReminderScheduler
 import com.knightindustries.knighttraining.core.store.deleteActivityReminder
 import com.knightindustries.knighttraining.core.store.saveActivityReminder
@@ -122,6 +123,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun acceptOffer(batch: LichessActivityBatch, durationSeconds: Int, puzzleCount: Int?) {
         viewModelScope.launch {
             container.store.acceptLichessActivityBatch(batch, durationSeconds, puzzleCount, container.preferences.firstLaunch())
+            container.track(AnalyticsEvent.LICHESS_ACTIVITY_BATCH_TRACKED)
         }
     }
 
@@ -132,12 +134,23 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     fun toggleMilestone(milestone: Milestone) {
         viewModelScope.launch {
-            if (milestone.isCompleted) container.store.reopenMilestone(milestone.id) else container.store.completeMilestone(milestone.id)
+            if (milestone.isCompleted) {
+                container.store.reopenMilestone(milestone.id)
+            } else {
+                container.store.completeMilestone(milestone.id)
+                container.track(AnalyticsEvent.MILESTONE_COMPLETED)
+            }
         }
     }
 
     fun saveMilestone(milestone: Milestone) {
-        viewModelScope.launch { container.store.saveMilestone(milestone) }
+        val isNew = milestones.value?.let { snapshot -> snapshot.milestones.none { it.id == milestone.id } } ?: true
+        viewModelScope.launch {
+            val completed = container.store.saveMilestone(milestone)
+            if (isNew) container.track(AnalyticsEvent.MILESTONE_CREATED)
+            // Already true when created (the rating is past the target): saving checks at once.
+            if (completed.any { it.id == milestone.id }) container.track(AnalyticsEvent.MILESTONE_COMPLETED)
+        }
     }
 
     fun deleteMilestone(milestone: Milestone) {

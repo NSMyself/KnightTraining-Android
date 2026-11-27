@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.plan
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -125,6 +126,8 @@ class CreatePlanViewModel(
                     firstLaunch = container.preferences.firstLaunch(),
                 )
                 if (commitsToCurrentWeek) container.preferences.queueRemindersOffer()
+                blocks.filter { it.resourceId != null }.forEach { _ -> container.track(AnalyticsEvent.RESOURCE_ADDED_TO_PLAN) }
+                container.track(AnalyticsEvent.TRAINING_PLAN_CREATED)
                 onSaved()
             } finally {
                 isSaving = false

@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.session
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -112,6 +113,11 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 container.store.logPracticeSession(current, code, count, timeControlLabel, topics, container.preferences.firstLaunch())
+                // One per segment, as iOS counts them.
+                (current.completedSegments.map { it.resourceId } + current.resourceId).forEach { resourceId ->
+                    container.track(AnalyticsEvent.ACTIVITY_LOGGED)
+                    if (resourceId != null) container.track(AnalyticsEvent.RESOURCE_ADDED_TO_PLAN)
+                }
                 sessions.clear()
                 events.send(SessionEvent.Finished())
             } catch (failure: Exception) {

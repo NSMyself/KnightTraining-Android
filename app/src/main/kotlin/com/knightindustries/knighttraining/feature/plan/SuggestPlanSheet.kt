@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.plan
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.knightindustries.knighttraining.AppContainer
+import androidx.compose.runtime.LaunchedEffect
 import com.knightindustries.knighttraining.R
 import com.knightindustries.knighttraining.core.model.ActivityType
 import com.knightindustries.knighttraining.core.model.PlanSuggestion
@@ -182,6 +184,7 @@ fun SuggestPlanSheet(
                     Text("• " + reasonText(reason), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 result.course?.let { course ->
+                    LaunchedEffect(course.catalogCourseId) { container.track(AnalyticsEvent.PLAN_COURSE_SUGGESTION_SHOWN) }
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.suggest_partner), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -191,6 +194,7 @@ fun SuggestPlanSheet(
                                 Text(pluralStringResource(R.plurals.suggest_course_weeks, it, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton(onClick = {
+                                container.track(AnalyticsEvent.PLAN_COURSE_SUGGESTION_TAPPED)
                                 scope.launch { container.store.catalogCourse(course.catalogCourseId)?.referralUrl?.let { openLink(context, it) } }
                             }) { Text(stringResource(R.string.suggest_view_course)) }
                         }

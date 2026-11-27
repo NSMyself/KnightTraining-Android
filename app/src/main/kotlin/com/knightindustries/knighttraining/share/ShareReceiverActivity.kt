@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.share
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import com.knightindustries.knighttraining.core.model.ResourceKind
 import com.knightindustries.knighttraining.core.model.SharedCourse
 import android.app.Activity
@@ -61,7 +62,7 @@ class ShareReceiverActivity : Activity() {
             val course = SharedCourse.Identity.from(url, enriched.imageUrl)
                 ?.takeIf { enriched.kindCode == ResourceKind.COURSE }
                 ?.let { SharedCourse(resourceId = resource.id, identity = it, url = url, title = title) }
-            store.saveSharedResources(listOf(resource), listOfNotNull(course))
+            repeat(store.saveSharedResources(listOf(resource), listOfNotNull(course))) { container.track(AnalyticsEvent.RESOURCE_CREATED) }
         }
     }
 }

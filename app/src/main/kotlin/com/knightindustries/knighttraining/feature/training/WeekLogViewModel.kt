@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.training
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import com.knightindustries.knighttraining.core.store.weeklyReview
 import com.knightindustries.knighttraining.core.model.WeeklyReview
 import kotlinx.coroutines.flow.update
@@ -105,6 +106,7 @@ class WeekLogViewModel(private val container: AppContainer, private val weekStar
             )
             val progress = goal?.creditDelta(draft.durationSeconds, draft.count)?.let { SessionSegmentLog.GoalProgress(goal.id, it) }
             container.store.logSession(listOf(SessionSegmentLog(activity, progress)))
+            container.track(AnalyticsEvent.ACTIVITY_LOGGED)
         }
     }
 

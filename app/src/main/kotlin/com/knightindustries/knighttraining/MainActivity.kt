@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
         AppContainer.from(application).apply {
             syncLichessSoon()
             prefetchCoachModelOnce()
+            flushAnalytics()
         }
     }
 

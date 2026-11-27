@@ -1,5 +1,11 @@
 package com.knightindustries.knighttraining.feature.home
 
+import android.app.Application
+import com.knightindustries.knighttraining.AppContainer
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
 import com.knightindustries.knighttraining.feedback.FeedbackEvent
 import com.knightindustries.knighttraining.feedback.rememberFeedback
 import androidx.compose.foundation.layout.Column
@@ -53,6 +59,13 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 fun EditHomeSheet(layout: HomeLayout, onChange: (HomeLayout) -> Unit, onReset: () -> Unit, onDismiss: () -> Unit) {
     // A local copy while dragging, so the list doesn't wait on DataStore between frames.
     var tiles by remember(layout) { mutableStateOf(layout.tiles) }
+    // Counted once when the sheet closes changed, however many moves it took (iOS).
+    val container = AppContainer.from(LocalContext.current.applicationContext as Application)
+    val opened = remember { layout.ids }
+    val latest by rememberUpdatedState(layout)
+    DisposableEffect(Unit) {
+        onDispose { if (latest.ids != opened) container.track(AnalyticsEvent.HOME_LAYOUT_EDITED) }
+    }
     val feedback = rememberFeedback()
     val listState = rememberLazyListState()
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->

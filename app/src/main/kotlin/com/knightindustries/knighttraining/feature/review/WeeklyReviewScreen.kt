@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.review
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.animateContentSize
@@ -104,6 +105,7 @@ class WeeklyReviewViewModel(private val container: AppContainer, private val wee
                 val base = current.existing ?: WeeklyReview(weeklyPlanId = weeklyPlanId)
                 container.store.saveWeeklyReview(base.updating(wentWell.clean(), heldBack.clean(), wishIDone.clean(), intent))
                 container.preferences.setLastReviewedWeekStart(current.plan.weekStart)
+                container.track(AnalyticsEvent.WEEKLY_REVIEW_COMPLETED)
             } finally {
                 isSaving = false
             }

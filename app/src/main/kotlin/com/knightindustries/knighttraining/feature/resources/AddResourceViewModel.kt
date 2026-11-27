@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.resources
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -89,6 +90,7 @@ class AddResourceViewModel(private val container: AppContainer) : ViewModel() {
                     lastAccessedAt = null,
                 ),
             )
+            container.track(AnalyticsEvent.RESOURCE_CREATED)
             onSaved()
         }
     }

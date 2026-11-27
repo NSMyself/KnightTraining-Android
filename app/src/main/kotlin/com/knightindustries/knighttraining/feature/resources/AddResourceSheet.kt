@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.resources
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import android.app.Application
+import com.knightindustries.knighttraining.AppContainer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -134,7 +137,10 @@ private fun CatalogBrowser(viewModel: AddResourceViewModel, onDone: () -> Unit) 
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                                 headlineContent = { Text(stringResource(R.string.chessmood_learn_more), color = MaterialTheme.colorScheme.primary) },
                                 trailingContent = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) },
-                                modifier = Modifier.clickable { openLink(context, CatalogCourse.CHESSMOOD_REFERRAL_URL) },
+                                modifier = Modifier.clickable {
+                                    AppContainer.from(context.applicationContext as Application).track(AnalyticsEvent.CHESSMOOD_AFFILIATE_LINK_TAPPED)
+                                    openLink(context, CatalogCourse.CHESSMOOD_REFERRAL_URL)
+                                },
                             )
                         }
                     }

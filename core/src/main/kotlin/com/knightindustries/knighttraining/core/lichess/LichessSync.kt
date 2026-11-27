@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.core.lichess
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import com.knightindustries.knighttraining.core.model.EloSnapshot
 import com.knightindustries.knighttraining.core.model.LichessActivityBatch
 import com.knightindustries.knighttraining.core.model.LichessStreakDetection
@@ -39,6 +40,8 @@ class LichessSync(
     private val client: LichessClient,
     private val now: () -> Instant = Instant::now,
     private val log: (String, Throwable) -> Unit = { _, _ -> },
+    /** An analytics event (`AnalyticsEvent`), like iOS's sync services fire. */
+    private val track: (String) -> Unit = {},
 ) {
     /**
      * Ratings, account identity, then milestones. Creates the local row for a signed-in user, so
@@ -54,7 +57,8 @@ class LichessSync(
         } else if (!store.hasEloSnapshot(accountId, store.calendar().localDate(now()))) {
             captureRatings(accountId, current)
         }
-        store.reevaluateMilestones()
+        // Every way a milestone becomes true passes here; only the ones that just did are counted.
+        store.reevaluateMilestones().onEach { track(AnalyticsEvent.MILESTONE_COMPLETED) }
     }
 
     /** Games, puzzles, Storm, Streak: each offer kind in turn. */
@@ -179,6 +183,7 @@ class LichessSync(
             Resource(kind = kind, title = it.name, url = it.url, isOwned = true, isAutoImported = true, lastAccessedAt = null, createdAt = now())
         }
         store.saveResources(new)
+        new.forEach { _ -> track(AnalyticsEvent.RESOURCE_CREATED) }
     }
 
     private suspend fun backfillRatings(accountId: UUID, username: String) {

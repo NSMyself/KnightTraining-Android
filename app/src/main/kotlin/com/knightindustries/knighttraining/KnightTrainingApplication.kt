@@ -18,7 +18,15 @@ import com.knightindustries.knighttraining.feedback.Feedback
 import com.knightindustries.knighttraining.feedback.FeedbackEvent
 import com.knightindustries.knighttraining.reminders.StretchGoalNudgeScheduler
 import com.knightindustries.knighttraining.widget.WidgetStyle
+import android.os.Build
 import android.util.Log
+import com.knightindustries.knighttraining.core.analytics.Analytics
+import com.knightindustries.knighttraining.core.analytics.AnalyticsDevice
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
+import com.knightindustries.knighttraining.core.analytics.FantasmaTransport
+import com.knightindustries.knighttraining.core.analytics.OkHttpFantasmaTransport
+import com.knightindustries.knighttraining.data.InstallIdentity
+import java.io.File
 import com.knightindustries.knighttraining.core.lichess.LichessClient
 import com.knightindustries.knighttraining.core.lichess.LichessSync
 import com.knightindustries.knighttraining.coach.WeeklyCoachTipGenerator
@@ -45,6 +53,7 @@ class KnightTrainingApplication : Application() {
         super.onCreate()
         container = AppContainer(this)
         nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        container.track(AnalyticsEvent.SESSION_START)
         container.appScope.launch {
             container.store.seedPresetsIfNeeded()
             container.preferences.firstLaunch()
@@ -114,9 +123,37 @@ class AppContainer(val application: Application) {
         onUnauthorized = { lichessAuth.loginRejected() },
     )
 
-    val lichessSync = LichessSync(store, lichessClient, log = { message, failure -> Log.w("Lichess", message, failure) })
+    val lichessSync = LichessSync(store, lichessClient, log = { message, failure -> Log.w("Lichess", message, failure) }, track = ::track)
 
     val lichessAuth: LichessAuth by lazy { LichessAuth(application, lichessCredentials, lichessClient, lichessSync, store) }
+
+    /** Fantasma, iOS's analytics: event names only, queued on disk until sent. */
+    val analytics = Analytics(
+        queueFile = File(application.noBackupFilesDir, "analytics/events.jsonl"),
+        installId = { InstallIdentity.analytics(application) },
+        device = AnalyticsDevice(
+            device = if (application.resources.configuration.smallestScreenWidthDp >= 600) "tablet" else "phone",
+            appVersion = BuildConfig.VERSION_NAME,
+            osVersion = Build.VERSION.RELEASE,
+            locale = application.resources.configuration.locales[0]?.toLanguageTag(),
+        ),
+        // Device tests drive the real app; their taps stay out of the real numbers.
+        transport = if (isInstrumented()) FantasmaTransport { _, _, _ -> null } else OkHttpFantasmaTransport(),
+        log = { Log.w("Analytics", it) },
+    )
+
+    /** The test runner is only on the classpath of an instrumented run. */
+    private fun isInstrumented(): Boolean = runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry") }.isSuccess
+
+    /** Fire and forget (iOS `AnalyticsService.track`): analytics never holds anything up or fails it. */
+    fun track(event: String) {
+        appScope.launch { runCatching { analytics.track(event) }.onFailure { Log.w("Analytics", "track($event) failed", it) } }
+    }
+
+    /** Sends whatever earlier launches left queued; on every return to the foreground. */
+    fun flushAnalytics() {
+        appScope.launch { runCatching { analytics.flush() } }
+    }
 
     /** The weekly coach on Gemini Nano (debug builds only for now). */
     val weeklyTipService: WeeklyTipService by lazy { WeeklyTipService(this) }

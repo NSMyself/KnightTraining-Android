@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.feature.share
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +30,7 @@ fun ShareWeekSheet(plan: WeeklyPlan, onDismiss: () -> Unit) {
     var notes by rememberSaveable { mutableStateOf(true) }
     var reflection by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(plan.id) {
+        container.track(AnalyticsEvent.WEEK_SHARE_OPENED)
         val loaded = runCatching { container.store.weekShareSummary(plan, container.preferences.firstLaunch()) }
         // State is written on the main thread whatever dispatcher the load resumed on.
         withContext(Dispatchers.Main) {
@@ -57,6 +59,7 @@ fun ShareLibrarySheet(onDismiss: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     var upNext by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(Unit) {
+        container.track(AnalyticsEvent.LIBRARY_SHARE_OPENED)
         val loaded = runCatching { container.store.libraryShareSummary() }
         withContext(Dispatchers.Main) {
             summary = loaded.getOrNull()

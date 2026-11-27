@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining.review
 
+import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import android.app.Activity
 import android.content.Context
 import android.hardware.Sensor
@@ -68,6 +69,7 @@ object StoreReview {
             null
         } ?: return
         manager.launchReviewFlow(activity, info)
+        AppContainer.from(activity.application).track(AnalyticsEvent.REVIEW_REQUESTED)
         // Recorded once launched, whether or not Play actually showed anything (iOS does the same).
         preferences.setReviewState(state.asked(request.milestone, BuildConfig.VERSION_NAME, now))
     }
