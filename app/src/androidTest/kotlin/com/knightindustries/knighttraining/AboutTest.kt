@@ -73,6 +73,19 @@ class AboutTest {
         compose.waitUntilAtLeastOneExists(hasText(text(R.string.open_source_licenses)), 5_000)
     }
 
+    /** A second tap on Back while the screen animates out closes only that screen (it used to pop Profile, then Home, and crash). */
+    @Test
+    fun doubleTappingBackClosesOnlyThatScreen() {
+        openAbout(R.string.thank_you)
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.thank_you_body)), 5_000)
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription(text(R.string.back)).performClick()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithContentDescription(text(R.string.back)).performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.open_source_licenses)), 5_000)
+    }
+
     @Test
     fun licensesShowEachLibrarysText() {
         openAbout(R.string.open_source_licenses)

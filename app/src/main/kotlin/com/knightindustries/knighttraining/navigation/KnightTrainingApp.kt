@@ -185,7 +185,7 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
     ) { padding ->
         NavDisplay(
             backStack = backStack,
-            onBack = { backStack.removeLastOrNull() },
+            onBack = { backStack.pop() },
             entryDecorators = listOf(rememberTabKeepingStateDecorator(), rememberViewModelStoreNavEntryDecorator()),
             modifier = Modifier.consumeWindowInsets(padding),
             entryProvider = entryProvider {
@@ -208,14 +208,14 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
                         )
                     }
                 }
-                entry<TrainingHistoryRoute> {
-                    TrainingHistoryScreen(viewModel = appViewModel { TrainingHistoryViewModel(it) }, onBack = { backStack.removeLastOrNull() })
+                entry<TrainingHistoryRoute> { route ->
+                    TrainingHistoryScreen(viewModel = appViewModel { TrainingHistoryViewModel(it) }, onBack = { backStack.close(route) })
                 }
-                entry<SessionRoute> {
+                entry<SessionRoute> { route ->
                     SessionScreen(
                         viewModel = appViewModel { SessionViewModel(it) },
-                        onLeave = { backStack.removeLastOrNull() },
-                        onFinished = { backStack.remove(SessionRoute) },
+                        onLeave = { backStack.close(route) },
+                        onFinished = { backStack.close(route) },
                     )
                 }
                 entry<TrainingRoute>(metadata = TabRootMetadata) {
@@ -233,21 +233,21 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
                 entry<WeekLogRoute> { route ->
                     WeekLogScreen(
                         viewModel = appViewModel(key = route.weekStart) { WeekLogViewModel(it, LocalDate.parse(route.weekStart)) },
-                        onBack = { backStack.removeLastOrNull() },
+                        onBack = { backStack.close(route) },
                         onReflect = { backStack.add(WeeklyReviewRoute(it.toString())) },
                     )
                 }
                 entry<WeeklyReviewRoute> { route ->
                     WeeklyReviewScreen(
                         viewModel = appViewModel(key = route.weeklyPlanId) { WeeklyReviewViewModel(it, UUID.fromString(route.weeklyPlanId)) },
-                        onDone = { backStack.remove(route) },
+                        onDone = { backStack.close(route) },
                         onOpenHistory = { backStack.add(TrainingHistoryRoute) },
                     )
                 }
                 entry<EditPlanRoute> { route ->
                     EditPlanScreen(
                         viewModel = appViewModel(key = route.templateId) { EditPlanViewModel(it, UUID.fromString(route.templateId)) },
-                        onClose = { backStack.removeLastOrNull() },
+                        onClose = { backStack.close(route) },
                     )
                 }
                 entry<ResourcesRoute>(metadata = TabRootMetadata) {
@@ -270,13 +270,13 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
                         viewModel = appViewModel { ResourcesViewModel(it) },
                         kindCode = route.kindCode,
                         onOpen = { backStack.add(ResourceDetailRoute(it.toString())) },
-                        onBack = { backStack.remove(route) },
+                        onBack = { backStack.close(route) },
                     )
                 }
                 entry<ResourceDetailRoute> { route ->
                     ResourceDetailScreen(
                         viewModel = appViewModel(key = route.resourceId) { ResourceDetailViewModel(it, UUID.fromString(route.resourceId)) },
-                        onBack = { backStack.remove(route) },
+                        onBack = { backStack.close(route) },
                     )
                 }
                 entry<ProfileRoute>(metadata = TabRootMetadata) {
@@ -291,11 +291,11 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
                         )
                     }
                 }
-                entry<ThankYouRoute> { ThankYouScreen(onBack = { backStack.removeLastOrNull() }) }
-                entry<OpenSourceLicensesRoute> { OpenSourceLicensesScreen(onBack = { backStack.removeLastOrNull() }) }
-                entry<DebugMenuRoute> {
+                entry<ThankYouRoute> { route -> ThankYouScreen(onBack = { backStack.close(route) }) }
+                entry<OpenSourceLicensesRoute> { route -> OpenSourceLicensesScreen(onBack = { backStack.close(route) }) }
+                entry<DebugMenuRoute> { route ->
                     DebugMenuScreen(
-                        onBack = { backStack.removeLastOrNull() },
+                        onBack = { backStack.close(route) },
                         onOpenWeeklyReview = { backStack.add(WeeklyReviewRoute(it.toString())) },
                         onOpenPlanThisWeek = { backStack.add(PlanThisWeekRoute) },
                     )
@@ -303,15 +303,15 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
                 entry<CreatePlanRoute> { route ->
                     CreatePlanScreen(
                         viewModel = appViewModel { CreatePlanViewModel(it, route.commit) },
-                        onClose = { backStack.removeLastOrNull() },
+                        onClose = { backStack.close(route) },
                         // A committing plan (from Home or "Plan this week") finishes both screens.
-                        onSaved = { if (route.commit) backStack.popTo(HomeRoute) else backStack.removeLastOrNull() },
+                        onSaved = { if (route.commit) backStack.popTo(HomeRoute) else backStack.close(route) },
                     )
                 }
-                entry<PlanThisWeekRoute> {
+                entry<PlanThisWeekRoute> { route ->
                     PlanThisWeekScreen(
                         viewModel = appViewModel { PlanThisWeekViewModel(it) },
-                        onBack = { backStack.removeLastOrNull() },
+                        onBack = { backStack.close(route) },
                         onCreatePlan = { backStack.add(CreatePlanRoute(commit = true)) },
                         onCommitted = { backStack.popTo(HomeRoute) },
                         onOpenHistory = { backStack.add(TrainingHistoryRoute) },
@@ -333,6 +333,21 @@ fun NavBackStack<NavKey>.openSession() {
 private fun NavBackStack<NavKey>.selectTab(tab: TabRoute) {
     popTo(HomeRoute)
     if (tab != HomeRoute) add(tab)
+}
+
+/**
+ * Closes [route]'s own screen, never the root. A screen's back button can be tapped again while it
+ * animates out; popping the top instead would then pop the screen beneath, and finally empty the
+ * stack, which crashes `NavDisplay` (found by the release build's random-tap run, 2026-11-28).
+ */
+private fun NavBackStack<NavKey>.close(route: NavKey) {
+    val index = lastIndexOf(route)
+    if (index > 0) removeAt(index)
+}
+
+/** System back: the top screen, never the root. */
+private fun NavBackStack<NavKey>.pop() {
+    if (size > 1) removeAt(lastIndex)
 }
 
 /** Pops back to [route], keeping it; to the root if it isn't on the stack. */
