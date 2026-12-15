@@ -98,8 +98,8 @@ class LichessBatchTest : StoreTest() {
         val declined = batch(account, LichessActivityBatch.PUZZLE, listOf("p1"))
         val pending = batch(account, LichessActivityBatch.PUZZLE, listOf("p2"), first = now.minusSeconds(60))
         store.saveLichessActivityBatch(declined)
-        store.saveLichessActivityBatch(pending)
         store.declineLichessActivityBatch(declined.id)
+        store.saveLichessActivityBatch(pending)
         assertEquals(listOf(pending.id), store.pendingLichessActivityBatches().map { it.id })
         // Still remembered, so a later sync won't offer the same puzzle again.
         assertEquals(setOf("p1", "p2"), store.lichessBatchedExternalIds(account, LichessActivityBatch.PUZZLE))

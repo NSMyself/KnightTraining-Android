@@ -3,6 +3,7 @@ package com.knightindustries.knighttraining.core.persistence
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import androidx.room.Upsert
 import com.knightindustries.knighttraining.core.persistence.entities.AccountEntity
 import com.knightindustries.knighttraining.core.persistence.entities.EloSnapshotEntity
@@ -96,6 +97,20 @@ interface LichessDao {
 
     @Insert
     suspend fun insertBatch(batch: LichessActivityBatchEntity)
+
+    /** `id` is the table's only unique key and nothing references a batch, so a plain update is safe. */
+    @Update
+    suspend fun updateBatch(batch: LichessActivityBatchEntity)
+
+    /** The pending batches a new one of [kind] may merge into, oldest first. */
+    @Query("SELECT * FROM lichess_activity_batch WHERE accountId = :accountId AND kind = :kind AND status = 'pending' ORDER BY firstItemAt")
+    suspend fun pendingBatches(accountId: UUID, kind: String): List<LichessActivityBatchEntity>
+
+    @Query("SELECT activityId FROM lichess_activity_batch WHERE externalIds LIKE :prefix || '%' AND activityId IS NOT NULL")
+    suspend fun batchActivityIds(prefix: String): List<UUID>
+
+    @Query("DELETE FROM lichess_activity_batch WHERE externalIds LIKE :prefix || '%'")
+    suspend fun deleteBatches(prefix: String): Int
 
     @Query(
         """

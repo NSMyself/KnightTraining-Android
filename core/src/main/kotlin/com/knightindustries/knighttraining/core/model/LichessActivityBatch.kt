@@ -1,6 +1,7 @@
 package com.knightindustries.knighttraining.core.model
 
 import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 
 /**
@@ -53,6 +54,56 @@ data class LichessActivityBatch(
     fun startedAt(durationSeconds: Int): Instant =
         if (isStreak) lastItemAt.minusSeconds(durationSeconds.toLong()) else firstItemAt
 
+    val isPending: Boolean get() = status == PENDING
+
+    /**
+     * The moment the batch is dated by: a Streak batch's [firstItemAt] is only the previous sync,
+     * possibly days earlier, so it's the sync that saw the runs, as its logged activity is.
+     */
+    val anchorDate: Instant get() = if (isStreak) lastItemAt else firstItemAt
+
+    /**
+     * Whether [other] is more of the same sitting's offer (iOS `canMerge`): both pending, same
+     * account, kind and game category, anchored on the same local day in [zone]. Never across
+     * days: one activity carries one date, and merging could move training into the wrong week.
+     */
+    fun canMerge(other: LichessActivityBatch, zone: ZoneId): Boolean =
+        isPending && other.isPending &&
+            accountId == other.accountId &&
+            kind == other.kind &&
+            category == other.category &&
+            anchorDate.atZone(zone).toLocalDate() == other.anchorDate.atZone(zone).toLocalDate()
+
+    /**
+     * This batch with [other] folded in, keeping this one's identity and answer (iOS `merging`).
+     * Durations add up rather than spanning both: each already leaves out its own idle time, and a
+     * puzzle batch's bounding box would otherwise swallow the hours between two sittings.
+     */
+    fun merging(other: LichessActivityBatch): LichessActivityBatch {
+        val majority = if (other.itemCount > itemCount) other else this
+        return copy(
+            externalIds = externalIds + other.externalIds.filter { it !in externalIds },
+            itemCount = itemCount + other.itemCount,
+            totalDurationSeconds = totalDurationSeconds + other.totalDurationSeconds,
+            timeControlLabel = majority.timeControlLabel ?: timeControlLabel ?: other.timeControlLabel,
+            firstItemAt = minOf(firstItemAt, other.firstItemAt),
+            lastItemAt = maxOf(lastItemAt, other.lastItemAt),
+            bestScore = listOfNotNull(bestScore, other.bestScore).maxOrNull(),
+        )
+    }
+
+    /**
+     * What "Add all" and automatic import log without asking (iOS `defaultDuration`): a Streak's
+     * guess, since Lichess records no time for it, else the measured time, never under a minute.
+     */
+    val defaultDurationSeconds: Int get() = if (isStreak) DEFAULT_STREAK_MINUTES * 60 else maxOf(60, totalDurationSeconds)
+
+    /** A Streak's puzzle count without asking: the best score the runs set. Other kinds count items. */
+    val defaultPuzzleCount: Int? get() = if (isStreak) bestScore else null
+
+    /** Automatic import takes every kind but Streak, which has neither a time nor a puzzle count. */
+    val importsAutomatically: Boolean get() = !isStreak
+
     companion object {
         const val GAME = "game"
         const val PUZZLE = "puzzle"
@@ -65,6 +116,22 @@ data class LichessActivityBatch(
 
         /** How long a pause still reads as the same sitting, for games and puzzles alike. */
         const val BATCH_GAP_SECONDS = 60L * 60
+
+        /** A Streak's starting guess: Lichess doesn't record how long the runs took. */
+        const val DEFAULT_STREAK_MINUTES = 10
+
+        /** Lichess is checked for new activity at most this often (iOS `minimumSyncInterval`). */
+        const val MINIMUM_SYNC_INTERVAL_SECONDS = 5L * 60
+
+        /**
+         * Whether an activity sync may start (iOS `shouldSync`): the first time, once the interval
+         * has passed, or when the clock moved backwards.
+         */
+        fun shouldSync(lastStartedAt: Instant?, now: Instant): Boolean {
+            if (lastStartedAt == null) return true
+            val elapsed = now.epochSecond - lastStartedAt.epochSecond
+            return elapsed < 0 || elapsed >= MINIMUM_SYNC_INTERVAL_SECONDS
+        }
     }
 }
 

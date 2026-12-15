@@ -107,7 +107,19 @@ suspend fun TrainingStore.weeklyEloHistory(
 suspend fun TrainingStore.lichessBatchedExternalIds(accountId: UUID, kind: String): Set<String> =
     db.lichessDao().batchedExternalIds(accountId, kind).flatMap { it.split(',') }.filter { it.isNotEmpty() }.toSet()
 
-suspend fun TrainingStore.saveLichessActivityBatch(batch: LichessActivityBatch) = db.lichessDao().insertBatch(batch.toEntity())
+/**
+ * Saves a detected batch, folding it into a pending one of the same sitting's offer when there is
+ * one (iOS d042019): the same account, kind and game category on the same local day. Several
+ * foreground returns in one evening then make one offer, not one per sync.
+ */
+suspend fun TrainingStore.saveLichessActivityBatch(batch: LichessActivityBatch) = write {
+    val dao = db.lichessDao()
+    val zone = calendar().zone
+    val existing = dao.pendingBatches(batch.accountId, batch.kind).map { it.toDomain() }.firstOrNull { it.canMerge(batch, zone) }
+    if (existing != null) dao.updateBatch(existing.merging(batch).toEntity()) else dao.insertBatch(batch.toEntity())
+}
+
+suspend fun TrainingStore.lichessActivityBatch(id: UUID): LichessActivityBatch? = db.lichessDao().batch(id)?.toDomain()
 
 suspend fun TrainingStore.pendingLichessActivityBatches(): List<LichessActivityBatch> =
     db.lichessDao().pendingBatches().map { it.toDomain() }
@@ -122,6 +134,11 @@ fun TrainingStore.observePendingLichessActivityBatches(): Flow<List<LichessActiv
 suspend fun TrainingStore.declineLichessActivityBatch(id: UUID) =
     db.lichessDao().setBatchStatus(id, LichessActivityBatch.DECLINED, null)
 
+/** The banner's dismiss: every offer it stood for, never offered again. */
+suspend fun TrainingStore.declineLichessActivityBatches(ids: Collection<UUID>) = write {
+    ids.forEach { db.lichessDao().setBatchStatus(it, LichessActivityBatch.DECLINED, null) }
+}
+
 /**
  * The one goal a batch credits, or `null`: games prefer a Playing goal of the same time-control
  * category, puzzle kinds need exactly one Puzzles goal. Never guesses between two.
@@ -133,34 +150,50 @@ fun matchingGoal(batch: LichessActivityBatch, goals: List<WeeklyGoal>): WeeklyGo
  * Logs an accepted batch as one activity through [logSession] (so the week sees one change),
  * crediting the single matching goal of the week the batch started in, then marks it accepted.
  *
+ * The stored batch is what's logged (iOS 2bd92cc): a sync may have merged more of the sitting into
+ * it while the popup was open, so its items are logged too, and the seconds that arrived since are
+ * added to the user's [durationSeconds] for [offered].
+ *
  * @param puzzleCount Streak only: what the user typed. Runs aren't puzzles, so a blank count logs
  *   none and moves no count goal; other kinds count their items.
  * @return `false` if the batch was already answered or the write failed.
  */
 suspend fun TrainingStore.acceptLichessActivityBatch(
-    batch: LichessActivityBatch,
+    offered: LichessActivityBatch,
     durationSeconds: Int,
     puzzleCount: Int? = null,
     firstLaunch: Instant? = null,
-): Boolean {
+): Boolean = logLichessActivityBatch(offered, durationSeconds, puzzleCount, firstLaunch) != null
+
+/** What an accept did: the batch's id and the activity it logged (`null` if one already existed). */
+data class LoggedLichessBatch(val batchId: UUID, val activityId: UUID?)
+
+/** [acceptLichessActivityBatch], returning what it logged so automatic import can undo it. */
+suspend fun TrainingStore.logLichessActivityBatch(
+    offered: LichessActivityBatch,
+    durationSeconds: Int,
+    puzzleCount: Int? = null,
+    firstLaunch: Instant? = null,
+): LoggedLichessBatch? {
     val dao = db.lichessDao()
-    if (dao.batch(batch.id)?.status != LichessActivityBatch.PENDING) return false
+    val batch = dao.batch(offered.id)?.toDomain()?.takeIf { it.isPending } ?: return null
+    val seconds = durationSeconds + maxOf(0, batch.totalDurationSeconds - offered.totalDurationSeconds)
     val externalId = "lichess_batch:${batch.id}"
-    val activityType = activityType(batch.activityTypeCode) ?: return false
+    val activityType = activityType(batch.activityTypeCode) ?: return null
     // Belt and braces: an activity from this batch already exists if a previous accept stopped
     // between logging it and marking the batch.
     val existing = dao.activityExists(externalId)
     var activityId: UUID? = null
     if (!existing) {
         val count = if (batch.isStreak) puzzleCount else batch.itemCount
-        val startedAt = batch.startedAt(durationSeconds)
+        val startedAt = batch.startedAt(seconds)
         val goal = weeklyPlanContaining(startedAt, firstLaunch)?.let { matchingGoal(batch, it.weeklyGoals) }
-        val progress = goal?.creditDelta(durationSeconds, count)?.let { SessionSegmentLog.GoalProgress(goal.id, it) }
+        val progress = goal?.creditDelta(seconds, count)?.let { SessionSegmentLog.GoalProgress(goal.id, it) }
         val activity = Activity(
             activityType = activityType,
             startedAt = startedAt,
             endedAt = batch.lastItemAt,
-            duration = durationSeconds,
+            duration = seconds,
             count = count,
             source = ActivitySource.LICHESS_SYNC,
             externalId = externalId,
@@ -170,7 +203,22 @@ suspend fun TrainingStore.acceptLichessActivityBatch(
         activityId = activity.id
     }
     dao.setBatchStatus(batch.id, LichessActivityBatch.ACCEPTED, activityId)
-    return true
+    return LoggedLichessBatch(batch.id, activityId)
+}
+
+/**
+ * Automatic import (iOS 2bd92cc): logs every pending batch but Streak's with its default time,
+ * oldest first, through the same path as an accept. A batch that fails stays pending for the banner.
+ */
+suspend fun TrainingStore.importLichessActivityAutomatically(firstLaunch: Instant? = null): List<LoggedLichessBatch> =
+    pendingLichessActivityBatches().filter { it.importsAutomatically }.mapNotNull { batch ->
+        runCatching { logLichessActivityBatch(batch, batch.defaultDurationSeconds, batch.defaultPuzzleCount, firstLaunch) }.getOrNull()
+    }
+
+/** Undo for an automatic import: takes the sessions and their goal progress back, and never offers them again. */
+suspend fun TrainingStore.undoLichessImport(logged: List<LoggedLichessBatch>) {
+    logged.forEach { entry -> entry.activityId?.let { deleteLoggedActivity(it) } }
+    declineLichessActivityBatches(logged.map { it.batchId })
 }
 
 // MARK: - Profile

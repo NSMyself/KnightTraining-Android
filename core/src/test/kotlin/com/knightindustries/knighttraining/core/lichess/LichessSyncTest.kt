@@ -117,11 +117,12 @@ class LichessSyncTest : StoreTest() {
         http.routes["https://lichess.org/api/games/user/Tester"] = ok(games.joinToString("\n") + "\nnot json\n")
         sync.syncGames()
 
+        // r4 is a later sitting, but on the same day, so its offer merges into the first rapid one (iOS d042019).
         val batches = store.pendingLichessActivityBatches()
-        assertEquals(listOf(listOf("r1", "r2", "r3"), listOf("b1"), listOf("r4")), batches.map { it.externalIds })
+        assertEquals(listOf(listOf("r1", "r2", "r3", "r4"), listOf("b1")), batches.map { it.externalIds })
         val rapid = batches.first()
         assertEquals("rapid", rapid.category)
-        assertEquals("Measured: each game's own span", (12 + 14 + 20) * 60, rapid.totalDurationSeconds)
+        assertEquals("Measured: each game's own span, sittings added up", (12 + 14 + 20 + 11) * 60, rapid.totalDurationSeconds)
         assertEquals("The most common time control", "10 min", rapid.timeControlLabel)
         assertEquals("3+2", batches[1].timeControlLabel)
         assertEquals(t.plusSeconds(4 * 3600), store.lichessAccount()!!.lastGameSyncAt)
@@ -131,7 +132,7 @@ class LichessSyncTest : StoreTest() {
 
         // The same window again offers nothing twice.
         sync.syncGames()
-        assertEquals(3, store.pendingLichessActivityBatches().size)
+        assertEquals(2, store.pendingLichessActivityBatches().size)
     }
 
     // MARK: - Puzzles
@@ -152,9 +153,10 @@ class LichessSyncTest : StoreTest() {
             listOf(puzzle("p1", t), puzzle("p2", t.plusSeconds(120)), puzzle("p3", t.plusSeconds(400)), puzzle("p4", t.plusSeconds(3 * 3600))).joinToString("\n"),
         )
         sync.syncPuzzles()
+        // Two sittings by the gap, merged into one offer because they're on the same day (iOS d042019).
         val batches = store.pendingLichessActivityBatches()
-        assertEquals(listOf(listOf("p1", "p2", "p3"), listOf("p4")), batches.map { it.externalIds })
-        assertEquals("The bounding box", 400, batches.first().totalDurationSeconds)
+        assertEquals(listOf(listOf("p1", "p2", "p3", "p4")), batches.map { it.externalIds })
+        assertEquals("Each sitting's bounding box, added up: p4 alone spans nothing", 400, batches.single().totalDurationSeconds)
         assertEquals("Bearer token", http.requests.single().second["Authorization"])
     }
 
@@ -178,10 +180,11 @@ class LichessSyncTest : StoreTest() {
         assertEquals(540, batch.totalDurationSeconds)
         assertEquals(now.minusSeconds(540), batch.firstItemAt)
 
-        // A new day: everything on it is new.
+        // A new Lichess day: everything on it is new. Still the same local day here, so the offer merges.
         http.routes["https://lichess.org/api/storm/dashboard/Tester"] = storm("2026/11/12", 1, 180)
         sync.syncStorm()
-        assertEquals(listOf(3, 1), store.pendingLichessActivityBatches().map { it.itemCount })
+        assertEquals(listOf(4), store.pendingLichessActivityBatches().map { it.itemCount })
+        assertEquals(720, store.pendingLichessActivityBatches().single().totalDurationSeconds)
     }
 
     // MARK: - Streak

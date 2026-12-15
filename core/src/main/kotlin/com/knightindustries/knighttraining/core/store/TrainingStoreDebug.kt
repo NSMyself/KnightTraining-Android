@@ -4,6 +4,7 @@ import androidx.room.useWriterConnection
 import com.knightindustries.knighttraining.core.model.Activity
 import com.knightindustries.knighttraining.core.model.ActivityType
 import com.knightindustries.knighttraining.core.model.EloSnapshot
+import com.knightindustries.knighttraining.core.model.LichessActivityBatch
 import com.knightindustries.knighttraining.core.model.PlanTemplate
 import com.knightindustries.knighttraining.core.model.RatingType
 import com.knightindustries.knighttraining.core.model.TargetType
@@ -221,4 +222,75 @@ suspend fun TrainingStore.backupForDiagnostics(target: java.io.File) {
             statement.step()
         }
     }
+}
+
+// MARK: - Lichess activity testing (iOS `LichessActivityDebugSeeder`)
+
+/** Tags every sample batch, so Remove finds only its own (and a real same-day batch merged into one). */
+const val LICHESS_SAMPLE_PREFIX = "debug-sample"
+
+/**
+ * Writes five sample detected sessions for the connected account through the normal save, so
+ * merging applies: two Streak offers on different days, two puzzle sittings today that merge into
+ * one, and three rapid games yesterday. Home then shows four offers.
+ *
+ * @return how many batches were written, before merging.
+ * @throws DebugSeedException with no Lichess account connected.
+ */
+suspend fun TrainingStore.seedSampleLichessActivity(): Int {
+    val account = lichessAccount() ?: throw DebugSeedException("Connect a Lichess account first: detected sessions belong to the connected account.")
+    val now = now()
+    val zone = calendar().zone
+    val prefix = "$LICHESS_SAMPLE_PREFIX-${now.epochSecond}"
+    val todayDate = now.atZone(zone).toLocalDate()
+    fun startOf(date: LocalDate): Instant = date.atStartOfDay(zone).toInstant()
+    val today = startOf(todayDate)
+    val yesterday = startOf(todayDate.minusDays(1))
+    val twoDaysAgo = startOf(todayDate.minusDays(2))
+    // Earlier today, but never in the future and never before midnight, whatever the time.
+    fun earlierToday(minutesAgo: Long): Instant = maxOf(today.plusSeconds(60), now.minusSeconds(minutesAgo * 60))
+    fun hours(start: Instant, hours: Int, minutes: Int = 0): Instant = start.plusSeconds(hours * 3600L + minutes * 60L)
+
+    val batches = listOf(
+        // Puzzle Streak, yesterday evening: the window starts at the previous sync.
+        LichessActivityBatch(
+            accountId = account.id, kind = LichessActivityBatch.STREAK, externalIds = listOf("$prefix-streak-1"),
+            itemCount = 2, totalDurationSeconds = 0, firstItemAt = hours(twoDaysAgo, 20), lastItemAt = hours(yesterday, 21), bestScore = 14,
+        ),
+        // Puzzle Streak again today: a different day, so a separate offer.
+        LichessActivityBatch(
+            accountId = account.id, kind = LichessActivityBatch.STREAK, externalIds = listOf("$prefix-streak-2"),
+            itemCount = 1, totalDurationSeconds = 0, firstItemAt = hours(yesterday, 21), lastItemAt = earlierToday(20), bestScore = 9,
+        ),
+        // Two puzzle sittings today: the second merges into the first.
+        LichessActivityBatch(
+            accountId = account.id, kind = LichessActivityBatch.PUZZLE, externalIds = (1..12).map { "$prefix-puzzle-a$it" },
+            itemCount = 12, totalDurationSeconds = 18 * 60, firstItemAt = earlierToday(180), lastItemAt = earlierToday(162),
+        ),
+        LichessActivityBatch(
+            accountId = account.id, kind = LichessActivityBatch.PUZZLE, externalIds = (1..6).map { "$prefix-puzzle-b$it" },
+            itemCount = 6, totalDurationSeconds = 7 * 60, firstItemAt = earlierToday(50), lastItemAt = earlierToday(43),
+        ),
+        // Three rapid games yesterday evening.
+        LichessActivityBatch(
+            accountId = account.id, kind = LichessActivityBatch.GAME, category = "rapid",
+            externalIds = (1..3).map { "$prefix-game-$it" }, itemCount = 3, totalDurationSeconds = 62 * 60,
+            timeControlLabel = "10 min", firstItemAt = hours(yesterday, 18), lastItemAt = hours(yesterday, 19, 15),
+        ),
+    )
+    batches.forEach { saveLichessActivityBatch(it) }
+    return batches.size
+}
+
+/**
+ * Deletes the sample batches, whatever their answer, and any activity they were accepted into
+ * (taking back its goal progress). Returns how many activities were deleted.
+ */
+suspend fun TrainingStore.removeSampleLichessActivity(): Int {
+    val activityIds = write {
+        val dao = db.lichessDao()
+        dao.batchActivityIds(LICHESS_SAMPLE_PREFIX).also { dao.deleteBatches(LICHESS_SAMPLE_PREFIX) }
+    }
+    activityIds.forEach { deleteLoggedActivity(it) }
+    return activityIds.size
 }

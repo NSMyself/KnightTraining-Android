@@ -3,6 +3,7 @@ package com.knightindustries.knighttraining.core.store
 import com.knightindustries.knighttraining.core.model.Activity
 import com.knightindustries.knighttraining.core.model.PlanTemplate
 import com.knightindustries.knighttraining.core.model.Resource
+import com.knightindustries.knighttraining.core.model.TargetType
 import com.knightindustries.knighttraining.core.model.WeeklyPlan
 import com.knightindustries.knighttraining.core.persistence.entities.AccountEntity
 import com.knightindustries.knighttraining.core.persistence.entities.EloSnapshotEntity
@@ -14,6 +15,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -308,6 +310,70 @@ class WeeklySurfaceTest : StoreTest() {
         val book = resource(40, now)
         val surfaces = delivered(store.observeWeeklySurface(), 1) { store.saveResource(book) }
         assertEquals("only the initial value", 1, surfaces.size)
+    }
+
+    // MARK: - An activity's resource (iOS 98b0f35, finding #1 from this port: Android always mapped the full row)
+
+    private suspend fun logActivity(against: Resource) {
+        val end = now.minusSeconds(60)
+        store.logSession(listOf(SessionSegmentLog(
+            Activity(activityType = type("puzzles"), resource = against, startedAt = end.minusSeconds(600), endedAt = end, duration = 600, count = 5),
+            null,
+        )))
+    }
+
+    /** Two reads of an unchanged database are the same surface: `distinctUntilChanged` and the widget redraw rely on it. */
+    @Test
+    fun anUnchangedDatabaseReadsAsTheSameSurfaceWithAResourceLinkedActivity() = test {
+        logActivity(resource(40, now.minusSeconds(3600)))
+        val first = store.weeklySurface()
+        val second = store.weeklySurface()
+        assertEquals(1, first.recentActivities.size)
+        assertEquals(first, second)
+    }
+
+    @Test
+    fun aFullyPopulatedUnchangedDatabaseReadsAsTheSameSurface() = test {
+        val book = resource(40, now.minusSeconds(3600))
+        val plan = commitWeek(goals = arrayOf("puzzles" to 3600), targetType = TargetType.DURATION)
+        store.saveWeeklyGoal(plan.weeklyGoals.single().copy(resource = book))
+        val account = lichessAccount()
+        store.accountDao.upsertSnapshot(EloSnapshotEntity(UUID.randomUUID(), account.id, 1650, "rapid", now.minusSeconds(600)))
+        logActivity(book)
+
+        val first = store.weeklySurface()
+        val second = store.weeklySurface()
+        assertNotNull(first.plan)
+        assertNotNull(first.goals.first().resource)
+        assertNotNull(first.currentRating)
+        assertEquals(first, second)
+    }
+
+    @Test
+    fun aNoOpWriteDeliversNoNewSurfaceWhenThisWeeksActivityHasAResource() = test {
+        val book = resource(40, now.minusSeconds(3600))
+        logActivity(book)
+        val stored = store.resource(book.id)!!
+        val surfaces = delivered(store.observeWeeklySurface(), 1) { store.saveResource(stored) }
+        assertEquals("only the initial value", 1, surfaces.size)
+    }
+
+    /** The activity's resource is the stored resource, every field of it, not a partial copy. */
+    @Test
+    fun anActivitysResourceCarriesEveryStoredField() = test {
+        val book = Resource(
+            kind = store.resourceKind("book")!!, title = "Silman's Complete Endgame Course", author = "Jeremy Silman",
+            description = "Endgames by rating class.", isAutoImported = true, progressPercentage = 30, edition = "1st",
+            publisher = "Siles Press", publicationDate = Instant.ofEpochSecond(1_167_609_600), lastAccessedAt = now.minusSeconds(7200),
+        )
+        store.saveResource(book)
+        logActivity(book)
+
+        val linked = store.weeklySurface().recentActivities.first().resource
+        assertEquals(store.resource(book.id), linked)
+        assertEquals("Endgames by rating class.", linked?.description)
+        assertEquals("Siles Press", linked?.publisher)
+        assertEquals(true, linked?.isAutoImported)
     }
 
     /** One transaction, one notification: not one per row written. */
