@@ -411,7 +411,28 @@
 
     <!-- Lichess -->
     <string name="lichess" translatable="false">Lichess</string>
-    <string name="lichess_connect_body">Track your games and puzzles automatically and follow your ratings.</string>
+    <string name="lichess_connect_body">Games and puzzles you finish from now on show up on Home.</string>
+    <string name="lichess_review">Review</string>
+    <plurals name="lichess_sessions_detected">
+        <item quantity="one">%d Lichess session detected</item>
+        <item quantity="other">%d Lichess sessions detected</item>
+    </plurals>
+    <string name="lichess_sessions_title">Lichess sessions</string>
+    <string name="lichess_sessions_subtitle">Tap a session to check its time first.</string>
+    <string name="lichess_add_all">Add all to training history</string>
+    <string name="lichess_auto_future">Add future sessions automatically</string>
+    <string name="lichess_auto_future_body">Games, puzzles and Puzzle Storm</string>
+    <plurals name="lichess_sessions_added">
+        <item quantity="one">%d Lichess session added</item>
+        <item quantity="other">%d Lichess sessions added</item>
+    </plurals>
+    <string name="lichess_added_automatically">Added automatically. You can turn this off in Settings.</string>
+    <string name="lichess_auto_setting">Add activity automatically</string>
+    <string name="lichess_auto_setting_body">Games, puzzles and Puzzle Storm you play on Lichess</string>
+    <string name="lichess_auto_setting_footer">When this is off, Home asks before adding each session. Puzzle Streak is always asked about, because Lichess doesn\'t record how long it took.</string>
+    <string name="undo">Undo</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
     <string name="lichess_reconnect_body">Lichess signed you out. Connect again to keep syncing.</string>
     <string name="lichess_connect">Connect</string>
     <string name="lichess_connecting">Connecting…</string>

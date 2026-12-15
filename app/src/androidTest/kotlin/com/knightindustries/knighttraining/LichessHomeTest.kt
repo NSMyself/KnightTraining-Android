@@ -1,5 +1,6 @@
 package com.knightindustries.knighttraining
 
+import com.knightindustries.knighttraining.core.store.importLichessActivityAutomatically
 import android.Manifest
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -58,6 +59,8 @@ class LichessHomeTest {
         container.store.deleteAllUserData()
         container.preferences.completeOnboarding()
         container.sessions.clear()
+        container.preferences.setLichessAddsActivityAutomatically(false)
+        container.lastLichessImport.value = null
     }
 
     private fun text(id: Int, vararg args: Any) = context.getString(id, *args)
@@ -69,47 +72,85 @@ class LichessHomeTest {
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test
-    fun acceptAnOfferAndDismissAnother() {
+    private fun seedOffers(): LichessActivityBatch = runBlocking {
         val store = container.store
-        val rapid = runBlocking {
-            store.createPlan("Week", listOf(NewBlock(null, store.activityType("playing")!!, TargetType.COUNT, 5)), "Untitled", { "Untitled ($it)" })
-            val account = store.ensureLichessAccount("Tester", null, null)
-            val now = Instant.now()
-            val rapid = LichessActivityBatch(
-                accountId = account, kind = LichessActivityBatch.GAME, category = "rapid", externalIds = listOf("g1", "g2", "g3"),
-                itemCount = 3, totalDurationSeconds = 45 * 60, timeControlLabel = "10 min",
-                firstItemAt = now.minusSeconds(3600), lastItemAt = now.minusSeconds(600),
-            )
-            store.saveLichessActivityBatch(rapid)
-            store.saveLichessActivityBatch(
-                LichessActivityBatch(
-                    accountId = account, kind = LichessActivityBatch.STORM, externalIds = listOf("storm:x"), itemCount = 2,
-                    totalDurationSeconds = 360, firstItemAt = now.minusSeconds(300), lastItemAt = now,
-                ),
-            )
-            rapid
-        }
+        store.createPlan("Week", listOf(NewBlock(null, store.activityType("playing")!!, TargetType.COUNT, 5)), "Untitled", { "Untitled ($it)" })
+        val account = store.ensureLichessAccount("Tester", null, null)
+        val now = Instant.now()
+        val rapid = LichessActivityBatch(
+            accountId = account, kind = LichessActivityBatch.GAME, category = "rapid", externalIds = listOf("g1", "g2", "g3"),
+            itemCount = 3, totalDurationSeconds = 45 * 60, timeControlLabel = "10 min",
+            firstItemAt = now.minusSeconds(3600), lastItemAt = now.minusSeconds(600),
+        )
+        store.saveLichessActivityBatch(rapid)
+        store.saveLichessActivityBatch(
+            LichessActivityBatch(
+                accountId = account, kind = LichessActivityBatch.STORM, externalIds = listOf("storm:x"), itemCount = 2,
+                totalDurationSeconds = 360, firstItemAt = now.minusSeconds(300), lastItemAt = now,
+            ),
+        )
+        rapid
+    }
 
-        compose.waitUntilAtLeastOneExists(hasText(context.resources.getQuantityString(R.plurals.lichess_rapid_detected, 3)), 10_000)
-        compose.onNodeWithText("10 min · 3 games").assertExists()
+    /** One banner for every pending offer (iOS 2bd92cc): review the list, check one, dismiss the other. */
+    @Test
+    fun reviewSeveralOffersAcceptOneAndDismissAnother() {
+        val store = container.store
+        val rapid = seedOffers()
+
+        compose.waitUntilAtLeastOneExists(hasText(context.resources.getQuantityString(R.plurals.lichess_sessions_detected, 2, 2)), 10_000)
         screenshot("50_lichess_offer")
+        compose.onNodeWithText(text(R.string.lichess_review)).performClick()
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.lichess_sessions_title)), 5_000)
+        compose.onNodeWithText(text(R.string.lichess_auto_future)).assertExists()
+        screenshot("51_lichess_sessions")
 
-        compose.onNodeWithText(text(R.string.add_to_history)).performClick()
+        // A row opens the single offer, to check its time first.
+        compose.onNodeWithText(context.resources.getQuantityString(R.plurals.lichess_rapid_detected, 3)).performClick()
         compose.waitUntilAtLeastOneExists(hasText(text(R.string.track_title)), 5_000)
         compose.onNodeWithText(text(R.string.track_quantity)).assertExists()
-        screenshot("51_track_sheet")
+        screenshot("52_track_sheet")
         compose.onAllNodes(hasText(text(R.string.add_to_history)) and hasClickAction()).let { nodes ->
             nodes[nodes.fetchSemanticsNodes().size - 1].performScrollTo().performClick()
         }
-
-        // The Storm offer is next in line; dismissing it is remembered.
-        compose.waitUntilAtLeastOneExists(hasText(text(R.string.lichess_storm_detected)), 5_000)
+        compose.waitUntil(5_000) { runBlocking { store.pendingLichessActivityBatches().size == 1 } }
         val goal = runBlocking { store.weeklySurface().plan!!.weeklyGoals.single() }
         assertEquals("The single Playing goal is credited with the batch's games", 3, goal.currentValue)
-        compose.onNode(hasContentDescription(text(R.string.dismiss))).performClick()
+
+        // The list now holds only Storm; its row's dismiss is remembered, and the empty list closes.
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.lichess_storm_detected)), 5_000)
+        compose.onAllNodes(hasContentDescription(text(R.string.dismiss))).let { nodes ->
+            nodes[nodes.fetchSemanticsNodes().size - 1].performClick()
+        }
         compose.waitUntil(5_000) { runBlocking { store.pendingLichessActivityBatches().isEmpty() } }
+        compose.waitUntilDoesNotExist(hasText(text(R.string.lichess_sessions_title)), 5_000)
         assertTrue(runBlocking { store.lichessBatchedExternalIds(rapid.accountId, LichessActivityBatch.STORM) }.isNotEmpty())
+    }
+
+    @Test
+    fun addAllLogsEveryOfferWithItsOwnTime() {
+        seedOffers()
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.lichess_review)), 10_000)
+        compose.onNodeWithText(text(R.string.lichess_review)).performClick()
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.lichess_add_all)), 5_000)
+        compose.onNodeWithText(text(R.string.lichess_add_all)).performScrollTo().performClick()
+        compose.waitUntil(5_000) { runBlocking { container.store.pendingLichessActivityBatches().isEmpty() } }
+        val logged = runBlocking { container.store.weeklySurface().recentActivities }
+        assertEquals(setOf(45 * 60, 360), logged.map { it.duration }.toSet())
+    }
+
+    /** After an automatic import, Home says so for a few seconds, and Undo takes it back. */
+    @Test
+    fun undoAnAutomaticImport() {
+        seedOffers()
+        runBlocking { container.lastLichessImport.value = container.store.importLichessActivityAutomatically() }
+        val added = context.resources.getQuantityString(R.plurals.lichess_sessions_added, 2, 2)
+        compose.waitUntilAtLeastOneExists(hasText(added, substring = true), 10_000)
+        screenshot("53_lichess_imported")
+        compose.onNodeWithText(text(R.string.undo)).performClick()
+        compose.waitUntil(5_000) { runBlocking { container.store.weeklySurface().recentActivities.isEmpty() } }
+        assertEquals(0, runBlocking { container.store.weeklySurface().plan!!.weeklyGoals.single().currentValue })
+        assertTrue("Undone offers are never shown again", runBlocking { container.store.pendingLichessActivityBatches().isEmpty() })
     }
 
     @Test

@@ -1,5 +1,9 @@
 package com.knightindustries.knighttraining.feature.home
 
+import com.knightindustries.knighttraining.core.store.undoLichessImport
+import com.knightindustries.knighttraining.core.store.declineLichessActivityBatches
+import com.knightindustries.knighttraining.core.store.LoggedLichessBatch
+import kotlinx.coroutines.flow.combine
 import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import com.knightindustries.knighttraining.reminders.ActivityReminderScheduler
 import com.knightindustries.knighttraining.core.store.deleteActivityReminder
@@ -113,23 +117,69 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    /** Pending Lichess offers, oldest first; Home shows the first. */
-    val lichessOffers: StateFlow<List<LichessActivityBatch>> = container.store.observePendingLichessActivityBatches()
+    /**
+     * Pending Lichess offers, oldest first, for Home's one banner. While a sync is importing
+     * automatically, the offers it's about to log stay out of sight (iOS 2bd92cc).
+     */
+    val lichessOffers: StateFlow<List<LichessActivityBatch>> = combine(
+        container.store.observePendingLichessActivityBatches(),
+        container.holdingLichessImports,
+    ) { offers, holding -> if (holding) offers.filterNot { it.importsAutomatically } else offers }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val milestones: StateFlow<MilestonesSnapshot?> = container.store.observeMilestonesSnapshot()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** What the last automatic import logged, for the "N Lichess sessions added" notice and its Undo. */
+    val lichessImport: StateFlow<List<LoggedLichessBatch>?> = container.lastLichessImport
+
+    val lichessAddsActivityAutomatically: StateFlow<Boolean> = container.preferences.lichessAddsActivityAutomatically
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setLichessAddsActivityAutomatically(on: Boolean) {
+        viewModelScope.launch { container.preferences.setLichessAddsActivityAutomatically(on) }
+    }
+
+    /** Logs one offer. Counted only when it was logged: an answered offer can't be logged twice. */
     fun acceptOffer(batch: LichessActivityBatch, durationSeconds: Int, puzzleCount: Int?) {
         viewModelScope.launch {
-            container.store.acceptLichessActivityBatch(batch, durationSeconds, puzzleCount, container.preferences.firstLaunch())
-            container.track(AnalyticsEvent.LICHESS_ACTIVITY_BATCH_TRACKED)
+            if (container.store.acceptLichessActivityBatch(batch, durationSeconds, puzzleCount, container.preferences.firstLaunch())) {
+                container.track(AnalyticsEvent.LICHESS_ACTIVITY_BATCH_TRACKED)
+            }
+        }
+    }
+
+    /** "Add all": each offer with its own default time (and a Streak's best score), oldest first. */
+    fun acceptAllOffers(batches: List<LichessActivityBatch>) {
+        viewModelScope.launch {
+            val firstLaunch = container.preferences.firstLaunch()
+            batches.forEach { batch ->
+                if (container.store.acceptLichessActivityBatch(batch, batch.defaultDurationSeconds, batch.defaultPuzzleCount, firstLaunch)) {
+                    container.track(AnalyticsEvent.LICHESS_ACTIVITY_BATCH_TRACKED)
+                }
+            }
         }
     }
 
     /** Remembered: the same items are never offered again. */
     fun declineOffer(batch: LichessActivityBatch) {
         viewModelScope.launch { container.store.declineLichessActivityBatch(batch.id) }
+    }
+
+    /** The banner's dismiss: everything it stood for. */
+    fun declineOffers(batches: List<LichessActivityBatch>) {
+        viewModelScope.launch { container.store.declineLichessActivityBatches(batches.map { it.id }) }
+    }
+
+    /** The notice was shown and timed out: nothing left to undo. */
+    fun clearLichessImport(logged: List<LoggedLichessBatch>) {
+        container.lastLichessImport.compareAndSet(logged, null)
+    }
+
+    /** Takes the automatically logged sessions back, with their goal progress, and never offers them again. */
+    fun undoLichessImport(logged: List<LoggedLichessBatch>) {
+        clearLichessImport(logged)
+        viewModelScope.launch { container.store.undoLichessImport(logged) }
     }
 
     fun toggleMilestone(milestone: Milestone) {

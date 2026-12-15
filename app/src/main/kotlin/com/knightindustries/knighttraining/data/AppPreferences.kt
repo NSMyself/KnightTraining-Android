@@ -188,6 +188,18 @@ class AppPreferences(private val context: Context) {
         }
     }
 
+    private val lichessAutoImportKey = booleanPreferencesKey("lichess_add_activity_automatically")
+
+    /**
+     * Log detected Lichess sessions without asking (iOS `lichess.addActivityAutomatically`). Off by
+     * default; like iOS, it outlives a disconnect and "Delete all data".
+     */
+    val lichessAddsActivityAutomatically: Flow<Boolean> = context.dataStore.data.map { it[lichessAutoImportKey] ?: false }
+
+    suspend fun setLichessAddsActivityAutomatically(on: Boolean) {
+        context.dataStore.edit { it[lichessAutoImportKey] = on }
+    }
+
     private val soundsEnabledKey = booleanPreferencesKey("feedback_sounds_enabled")
     private val hapticsEnabledKey = booleanPreferencesKey("feedback_haptics_enabled")
 

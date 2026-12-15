@@ -370,7 +370,30 @@
         <item quantity="many">Hai raggiunto tutti i %d obiettivi con cui ti eri impegnato.</item>
     </plurals>
     <string name="week_streak_label">Serie di %d settimane</string>
-    <string name="lichess_connect_body">Registra partite e problemi in automatico e segui il tuo punteggio.</string>
+    <string name="lichess_connect_body">Le partite e i problemi che completi da ora in poi compaiono nella Home.</string>
+    <string name="lichess_review">Rivedi</string>
+    <plurals name="lichess_sessions_detected">
+        <item quantity="one">%d sessione di Lichess rilevata</item>
+        <item quantity="other">%d sessioni di Lichess rilevate</item>
+        <item quantity="many">%d sessioni di Lichess rilevate</item>
+    </plurals>
+    <string name="lichess_sessions_title">Sessioni di Lichess</string>
+    <string name="lichess_sessions_subtitle">Tocca una sessione per controllarne prima la durata.</string>
+    <string name="lichess_add_all">Aggiungi tutto allo storico degli allenamenti</string>
+    <string name="lichess_auto_future">Aggiungi automaticamente le prossime sessioni</string>
+    <string name="lichess_auto_future_body">Partite, problemi e Puzzle Storm</string>
+    <plurals name="lichess_sessions_added">
+        <item quantity="one">%d sessione di Lichess aggiunta</item>
+        <item quantity="other">%d sessioni di Lichess aggiunte</item>
+        <item quantity="many">%d sessioni di Lichess aggiunte</item>
+    </plurals>
+    <string name="lichess_added_automatically">Aggiunto automaticamente. Puoi disattivarlo nelle Impostazioni.</string>
+    <string name="lichess_auto_setting">Aggiungi attività automaticamente</string>
+    <string name="lichess_auto_setting_body">Partite, problemi e Puzzle Storm che giochi su Lichess</string>
+    <string name="lichess_auto_setting_footer">Se è disattivato, la Home ti chiede conferma prima di aggiungere ogni sessione. Per Puzzle Streak chiediamo sempre, perché Lichess non registra quanto è durato.</string>
+    <string name="undo">Annulla</string>
+    <string name="today">Oggi</string>
+    <string name="yesterday">Ieri</string>
     <string name="lichess_reconnect_body">Lichess ti ha disconnesso. Collegati di nuovo per continuare a sincronizzare.</string>
     <string name="lichess_connect">Collega</string>
     <string name="lichess_connecting">Collegamento…</string>

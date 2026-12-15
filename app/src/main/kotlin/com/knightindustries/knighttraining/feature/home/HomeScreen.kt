@@ -1,5 +1,10 @@
 package com.knightindustries.knighttraining.feature.home
 
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.ui.platform.LocalContext
 import com.knightindustries.knighttraining.ui.durationText
 import com.knightindustries.knighttraining.ui.rememberWithNotificationPermission
@@ -110,6 +115,7 @@ fun HomeScreen(
     val offers by viewModel.lichessOffers.collectAsStateWithLifecycle()
     val milestones by viewModel.milestones.collectAsStateWithLifecycle()
     var tracking by remember { mutableStateOf<LichessActivityBatch?>(null) }
+    var reviewingOffers by rememberSaveable { mutableStateOf(false) }
     var editingMilestone by remember { mutableStateOf<Milestone?>(null) }
     var addingMilestone by rememberSaveable { mutableStateOf(false) }
     var deletingMilestone by remember { mutableStateOf<Milestone?>(null) }
@@ -187,12 +193,44 @@ fun HomeScreen(
         )
     }
 
+    val addsAutomatically by viewModel.lichessAddsActivityAutomatically.collectAsStateWithLifecycle()
+    if (reviewingOffers) {
+        TrackLichessSessionsSheet(
+            offers,
+            addsAutomatically = addsAutomatically,
+            onAddsAutomatically = viewModel::setLichessAddsActivityAutomatically,
+            onOpen = { tracking = it },
+            onDecline = viewModel::declineOffer,
+            onAddAll = {
+                viewModel.acceptAllOffers(offers)
+                if (offers.isNotEmpty()) feedback(FeedbackEvent.LichessActivityTracked)
+                reviewingOffers = false
+            },
+            onDismiss = { reviewingOffers = false },
+        )
+    }
     tracking?.let { batch ->
         TrackLichessSheet(
             batch,
+            addsAutomatically = addsAutomatically,
+            onAddsAutomatically = viewModel::setLichessAddsActivityAutomatically,
             onDismiss = { tracking = null },
             onAdd = { duration, puzzles -> viewModel.acceptOffer(batch, duration, puzzles); feedback(FeedbackEvent.LichessActivityTracked); tracking = null },
         )
+    }
+
+    // "N Lichess sessions added", with Undo, for 8 seconds after an automatic import (iOS 2bd92cc).
+    val snackbar = remember { SnackbarHostState() }
+    val lichessImport by viewModel.lichessImport.collectAsStateWithLifecycle()
+    val resources = LocalContext.current.resources
+    LaunchedEffect(lichessImport) {
+        val logged = lichessImport ?: return@LaunchedEffect
+        val message = resources.getQuantityString(R.plurals.lichess_sessions_added, logged.size, logged.size) + "\n" +
+            resources.getString(R.string.lichess_added_automatically)
+        val result = withTimeoutOrNull(LICHESS_IMPORT_NOTICE_MILLIS) {
+            snackbar.showSnackbar(message, actionLabel = resources.getString(R.string.undo), duration = SnackbarDuration.Indefinite)
+        }
+        if (result == SnackbarResult.ActionPerformed) viewModel.undoLichessImport(logged) else viewModel.clearLichessImport(logged)
     }
     if (addingMilestone || editingMilestone != null) {
         MilestoneSheet(
@@ -207,6 +245,7 @@ fun HomeScreen(
 
     Scaffold(
         modifier = Modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             LargeTopAppBar(
                 title = { RevealedTitle(greeting()) },
@@ -247,8 +286,16 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 session?.let { item(key = "session") { SessionBanner(it, onOpenSession, Modifier.animateItem()) } }
-                offers.firstOrNull()?.let { offer ->
-                    item(key = offer.id) { Box(Modifier.animateItem()) { LichessOfferBanner(offer, onTrack = { tracking = offer }, onDismiss = { viewModel.declineOffer(offer) }) } }
+                if (offers.isNotEmpty()) {
+                    item(key = "lichess") {
+                        Box(Modifier.animateItem()) {
+                            LichessOfferBanner(
+                                offers,
+                                onTrack = { offers.singleOrNull()?.let { tracking = it } ?: run { reviewingOffers = true } },
+                                onDismiss = { viewModel.declineOffers(offers) },
+                            )
+                        }
+                    }
                 }
                 item(key = "plan") { PlanCard(
                         current.surface, current.weekEnd, onCreatePlan, onPlanThisWeek, onStartGoal,
@@ -442,3 +489,6 @@ private fun GoalRow(goal: WeeklyGoal, onOpen: () -> Unit, onStart: () -> Unit, o
         },
     )
 }
+
+/** How long "N Lichess sessions added" stays up with its Undo (iOS `automaticImportNoticeSeconds`). */
+private const val LICHESS_IMPORT_NOTICE_MILLIS = 8_000L

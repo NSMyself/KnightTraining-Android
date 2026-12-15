@@ -362,7 +362,28 @@
         <item quantity="other">Je hebt alle %d doelen gehaald die je had vastgelegd.</item>
     </plurals>
     <string name="week_streak_label">%d weken op rij</string>
-    <string name="lichess_connect_body">Houd je partijen en puzzels automatisch bij en volg je rating.</string>
+    <string name="lichess_connect_body">Partijen en puzzels die je vanaf nu afrondt, verschijnen op Start.</string>
+    <string name="lichess_review">Bekijken</string>
+    <plurals name="lichess_sessions_detected">
+        <item quantity="one">%d Lichess-sessie gedetecteerd</item>
+        <item quantity="other">%d Lichess-sessies gedetecteerd</item>
+    </plurals>
+    <string name="lichess_sessions_title">Lichess-sessies</string>
+    <string name="lichess_sessions_subtitle">Tik op een sessie om eerst de duur te controleren.</string>
+    <string name="lichess_add_all">Alles toevoegen aan trainingsgeschiedenis</string>
+    <string name="lichess_auto_future">Toekomstige sessies automatisch toevoegen</string>
+    <string name="lichess_auto_future_body">Partijen, puzzels en Puzzle Storm</string>
+    <plurals name="lichess_sessions_added">
+        <item quantity="one">%d Lichess-sessie toegevoegd</item>
+        <item quantity="other">%d Lichess-sessies toegevoegd</item>
+    </plurals>
+    <string name="lichess_added_automatically">Automatisch toegevoegd. Je kunt dit uitzetten in Instellingen.</string>
+    <string name="lichess_auto_setting">Activiteit automatisch toevoegen</string>
+    <string name="lichess_auto_setting_body">Partijen, puzzels en Puzzle Storm die je op Lichess speelt</string>
+    <string name="lichess_auto_setting_footer">Als dit uit staat, vraagt Start het eerst voordat een sessie wordt toegevoegd. Bij Puzzle Streak vragen we het altijd, omdat Lichess niet bijhoudt hoe lang het duurde.</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="today">Vandaag</string>
+    <string name="yesterday">Gisteren</string>
     <string name="lichess_reconnect_body">Lichess heeft je uitgelogd. Koppel opnieuw om te blijven synchroniseren.</string>
     <string name="lichess_connect">Koppelen</string>
     <string name="lichess_connecting">Koppelen…</string>

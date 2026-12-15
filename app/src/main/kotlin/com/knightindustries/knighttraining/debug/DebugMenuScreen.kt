@@ -1,5 +1,8 @@
 package com.knightindustries.knighttraining.debug
 
+import com.knightindustries.knighttraining.core.store.pendingLichessActivityBatches
+import com.knightindustries.knighttraining.core.store.removeSampleLichessActivity
+import com.knightindustries.knighttraining.core.store.seedSampleLichessActivity
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -316,6 +319,22 @@ fun DebugMenuScreen(onBack: () -> Unit, onOpenWeeklyReview: (UUID) -> Unit, onOp
                 }
             }
             note("Ratings and the dashboard need a connected Lichess account.")
+
+            section("Lichess activity testing")
+            item {
+                Action("Add sample detected sessions", busy) {
+                    run(it, "Lichess activity") {
+                        val written = container.store.seedSampleLichessActivity()
+                        "Wrote $written sample sessions. Same-day puzzles merge, so Home shows ${container.store.pendingLichessActivityBatches().size} offers."
+                    }
+                }
+            }
+            item {
+                Action("Remove sample sessions", busy, destructive = true) {
+                    run(it, "Lichess activity") { "Removed the samples and ${container.store.removeSampleLichessActivity()} sessions logged from them." }
+                }
+            }
+            note("Writes two Puzzle Streak offers on different days, two puzzle sittings today that merge into one, and three rapid games yesterday. Remove also deletes any real same-day offer merged into a sample.")
 
             section("Review requests")
             item { Action("Show the week-complete celebration", busy) { celebrating = true } }

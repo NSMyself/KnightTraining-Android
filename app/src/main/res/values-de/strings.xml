@@ -362,7 +362,28 @@
         <item quantity="other">Du hast alle %d Ziele erreicht, die du dir vorgenommen hattest.</item>
     </plurals>
     <string name="week_streak_label">Serie von %d Wochen</string>
-    <string name="lichess_connect_body">Erfasse deine Partien und Taktikaufgaben automatisch und verfolge deine Wertungszahl.</string>
+    <string name="lichess_connect_body">Partien und Taktikaufgaben, die du ab jetzt abschließt, erscheinen auf Start.</string>
+    <string name="lichess_review">Ansehen</string>
+    <plurals name="lichess_sessions_detected">
+        <item quantity="one">%d Lichess-Einheit erkannt</item>
+        <item quantity="other">%d Lichess-Einheiten erkannt</item>
+    </plurals>
+    <string name="lichess_sessions_title">Lichess-Einheiten</string>
+    <string name="lichess_sessions_subtitle">Tippe auf eine Einheit, um zuerst ihre Dauer zu prüfen.</string>
+    <string name="lichess_add_all">Alle zum Trainingsverlauf hinzufügen</string>
+    <string name="lichess_auto_future">Künftige Einheiten automatisch hinzufügen</string>
+    <string name="lichess_auto_future_body">Partien, Taktikaufgaben und Puzzle Storm</string>
+    <plurals name="lichess_sessions_added">
+        <item quantity="one">%d Lichess-Einheit hinzugefügt</item>
+        <item quantity="other">%d Lichess-Einheiten hinzugefügt</item>
+    </plurals>
+    <string name="lichess_added_automatically">Automatisch hinzugefügt. Du kannst das in den Einstellungen ausschalten.</string>
+    <string name="lichess_auto_setting">Aktivität automatisch hinzufügen</string>
+    <string name="lichess_auto_setting_body">Partien, Taktikaufgaben und Puzzle Storm, die du auf Lichess spielst</string>
+    <string name="lichess_auto_setting_footer">Wenn das aus ist, fragt Start vor jeder Einheit nach. Bei Puzzle Streak fragen wir immer, weil Lichess nicht speichert, wie lange es gedauert hat.</string>
+    <string name="undo">Widerrufen</string>
+    <string name="today">Heute</string>
+    <string name="yesterday">Gestern</string>
     <string name="lichess_reconnect_body">Lichess hat dich abgemeldet. Verbinde dich erneut, um weiter zu synchronisieren.</string>
     <string name="lichess_connect">Verbinden</string>
     <string name="lichess_connecting">Verbinden…</string>

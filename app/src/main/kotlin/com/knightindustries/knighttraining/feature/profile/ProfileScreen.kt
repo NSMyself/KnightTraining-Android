@@ -135,6 +135,13 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    val lichessAddsActivityAutomatically: StateFlow<Boolean> = container.preferences.lichessAddsActivityAutomatically
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setLichessAddsActivityAutomatically(on: Boolean) {
+        viewModelScope.launch { container.preferences.setLichessAddsActivityAutomatically(on) }
+    }
+
     fun setReminders(schedule: ReminderSchedule, context: android.content.Context) {
         viewModelScope.launch {
             container.preferences.setReminderSchedule(schedule)
@@ -367,6 +374,25 @@ fun ProfileScreen(
                         )
                     }
                 }
+            }
+
+            // iOS Settings' Lichess section: only while connected.
+            if (viewModel.lichessSignedIn) {
+                val automatic by viewModel.lichessAddsActivityAutomatically.collectAsStateWithLifecycle()
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        headlineContent = { Text(stringResource(R.string.lichess_auto_setting)) },
+                        supportingContent = { Text(stringResource(R.string.lichess_auto_setting_body)) },
+                        trailingContent = { Switch(checked = automatic, onCheckedChange = null) },
+                        modifier = Modifier.toggleable(value = automatic, role = Role.Switch, onValueChange = viewModel::setLichessAddsActivityAutomatically),
+                    )
+                }
+                Text(
+                    stringResource(R.string.lichess_auto_setting_footer),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
 
             // Writes straight through, no save button, like reminders.

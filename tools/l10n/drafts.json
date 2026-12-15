@@ -1286,15 +1286,6 @@
    "other": "Tu as atteint les %d objectifs sur lesquels tu t'étais engagé."
   }
  },
- "lichess_connect_body": {
-  "pt-PT": "Regista as tuas partidas e táticas automaticamente e acompanha a tua classificação.",
-  "es": "Registra tus partidas y problemas automáticamente y sigue tu clasificación.",
-  "pt-BR": "Registre suas partidas e táticas automaticamente e acompanhe sua classificação.",
-  "nl": "Houd je partijen en puzzels automatisch bij en volg je rating.",
-  "it": "Registra partite e problemi in automatico e segui il tuo punteggio.",
-  "de": "Erfasse deine Partien und Taktikaufgaben automatisch und verfolge deine Wertungszahl.",
-  "fr": "Suis tes parties et tes problèmes automatiquement, ainsi que ton classement."
- },
  "lichess_reconnect_body": {
   "pt-PT": "O Lichess terminou a tua sessão. Liga-te outra vez para continuar a sincronizar.",
   "es": "Lichess cerró tu sesión. Conéctate de nuevo para seguir sincronizando.",
@@ -2213,5 +2204,83 @@
   "it": "La tua nota non è stata letta: il modello sul dispositivo non ha risposto ora. Scegli invece qui sopra su cosa vuoi lavorare.",
   "de": "Deine Notiz wurde nicht gelesen: Das Modell auf dem Gerät hat gerade nicht geantwortet. Wähle stattdessen oben, woran du arbeiten willst.",
   "fr": "Ta note n'a pas été lue : le modèle sur l'appareil n'a pas répondu pour l'instant. Choisis plutôt ci-dessus sur quoi tu veux travailler."
+ },
+ "lichess_sessions_detected": {
+  "pt-PT": {
+   "one": "%d sessão do Lichess detetada",
+   "other": "%d sessões do Lichess detetadas"
+  },
+  "es": {
+   "one": "%d sesión de Lichess detectada",
+   "other": "%d sesiones de Lichess detectadas"
+  },
+  "pt-BR": {
+   "one": "%d sessão do Lichess detectada",
+   "other": "%d sessões do Lichess detectadas"
+  },
+  "nl": {
+   "one": "%d Lichess-sessie gedetecteerd",
+   "other": "%d Lichess-sessies gedetecteerd"
+  },
+  "it": {
+   "one": "%d sessione di Lichess rilevata",
+   "other": "%d sessioni di Lichess rilevate"
+  },
+  "de": {
+   "one": "%d Lichess-Einheit erkannt",
+   "other": "%d Lichess-Einheiten erkannt"
+  },
+  "fr": {
+   "one": "%d séance Lichess détectée",
+   "other": "%d séances Lichess détectées"
+  }
+ },
+ "lichess_sessions_added": {
+  "pt-PT": {
+   "one": "%d sessão do Lichess adicionada",
+   "other": "%d sessões do Lichess adicionadas"
+  },
+  "es": {
+   "one": "%d sesión de Lichess agregada",
+   "other": "%d sesiones de Lichess agregadas"
+  },
+  "pt-BR": {
+   "one": "%d sessão do Lichess adicionada",
+   "other": "%d sessões do Lichess adicionadas"
+  },
+  "nl": {
+   "one": "%d Lichess-sessie toegevoegd",
+   "other": "%d Lichess-sessies toegevoegd"
+  },
+  "it": {
+   "one": "%d sessione di Lichess aggiunta",
+   "other": "%d sessioni di Lichess aggiunte"
+  },
+  "de": {
+   "one": "%d Lichess-Einheit hinzugefügt",
+   "other": "%d Lichess-Einheiten hinzugefügt"
+  },
+  "fr": {
+   "one": "%d séance Lichess ajoutée",
+   "other": "%d séances Lichess ajoutées"
+  }
+ },
+ "lichess_sessions_title": {
+  "pt-PT": "Sessões do Lichess",
+  "es": "Sesiones de Lichess",
+  "pt-BR": "Sessões do Lichess",
+  "nl": "Lichess-sessies",
+  "it": "Sessioni di Lichess",
+  "de": "Lichess-Einheiten",
+  "fr": "Séances Lichess"
+ },
+ "lichess_add_all": {
+  "pt-PT": "Adicionar tudo ao histórico de treino",
+  "es": "Agregar todo al historial de entrenamiento",
+  "pt-BR": "Adicionar tudo ao histórico de treino",
+  "nl": "Alles toevoegen aan trainingsgeschiedenis",
+  "it": "Aggiungi tutto allo storico degli allenamenti",
+  "de": "Alle zum Trainingsverlauf hinzufügen",
+  "fr": "Tout ajouter à l'historique d'entraînement"
  }
 }

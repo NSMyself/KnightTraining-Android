@@ -1,47 +1,52 @@
 package com.knightindustries.knighttraining
 
-import android.content.res.Configuration
 import android.app.Application
-import androidx.room.Room
-import com.knightindustries.knighttraining.core.persistence.AppDatabase
-import com.knightindustries.knighttraining.core.persistence.AppDatabase.Companion.configure
-import com.knightindustries.knighttraining.core.store.TrainingStore
-import com.knightindustries.knighttraining.core.net.CatalogSync
-import com.knightindustries.knighttraining.core.net.ResourceEnricher
-import com.knightindustries.knighttraining.data.AppPreferences
-import com.knightindustries.knighttraining.session.SessionNotifier
-import com.knightindustries.knighttraining.session.SessionRepository
-import androidx.glance.appwidget.updateAll
-import com.knightindustries.knighttraining.core.store.GoalCompletionSnapshot
-import com.knightindustries.knighttraining.core.store.observeWeeklySurface
-import com.knightindustries.knighttraining.feedback.Feedback
-import com.knightindustries.knighttraining.feedback.FeedbackEvent
-import com.knightindustries.knighttraining.reminders.StretchGoalNudgeScheduler
-import com.knightindustries.knighttraining.widget.WidgetStyle
+import android.content.res.Configuration
 import android.os.Build
 import android.util.Log
+import androidx.glance.appwidget.updateAll
+import androidx.room.Room
+import com.knightindustries.knighttraining.coach.WeeklyCoachTipGenerator
+import com.knightindustries.knighttraining.coach.WeeklyTipService
 import com.knightindustries.knighttraining.core.analytics.Analytics
 import com.knightindustries.knighttraining.core.analytics.AnalyticsDevice
 import com.knightindustries.knighttraining.core.analytics.AnalyticsEvent
 import com.knightindustries.knighttraining.core.analytics.FantasmaTransport
 import com.knightindustries.knighttraining.core.analytics.OkHttpFantasmaTransport
+import com.knightindustries.knighttraining.core.lichess.LichessClient
+import com.knightindustries.knighttraining.core.lichess.LichessSync
+import com.knightindustries.knighttraining.core.model.LichessActivityBatch
+import com.knightindustries.knighttraining.core.net.CatalogSync
+import com.knightindustries.knighttraining.core.net.ResourceEnricher
+import com.knightindustries.knighttraining.core.persistence.AppDatabase
+import com.knightindustries.knighttraining.core.persistence.AppDatabase.Companion.configure
+import com.knightindustries.knighttraining.core.store.GoalCompletionSnapshot
+import com.knightindustries.knighttraining.core.store.LoggedLichessBatch
+import com.knightindustries.knighttraining.core.store.TrainingStore
+import com.knightindustries.knighttraining.core.store.importLichessActivityAutomatically
+import com.knightindustries.knighttraining.core.store.observeWeeklySurface
+import com.knightindustries.knighttraining.data.AppPreferences
 import com.knightindustries.knighttraining.data.InstallIdentity
 import com.knightindustries.knighttraining.debug.Diagnostics
 import com.knightindustries.knighttraining.debug.FeatureFlags
-import java.io.File
-import com.knightindustries.knighttraining.core.lichess.LichessClient
-import com.knightindustries.knighttraining.core.lichess.LichessSync
-import com.knightindustries.knighttraining.coach.WeeklyCoachTipGenerator
-import com.knightindustries.knighttraining.coach.WeeklyTipService
+import com.knightindustries.knighttraining.feedback.Feedback
+import com.knightindustries.knighttraining.feedback.FeedbackEvent
 import com.knightindustries.knighttraining.lichess.LichessAuth
 import com.knightindustries.knighttraining.lichess.LichessCredentials
-import kotlinx.coroutines.sync.Mutex
+import com.knightindustries.knighttraining.reminders.StretchGoalNudgeScheduler
+import com.knightindustries.knighttraining.session.SessionNotifier
+import com.knightindustries.knighttraining.session.SessionRepository
+import com.knightindustries.knighttraining.widget.WidgetStyle
+import java.io.File
 import java.time.Duration
-import java.util.concurrent.atomic.AtomicBoolean
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 
 /**
  * The app's object graph, built by hand: one maintainer, no DI framework (AGENTS.md). Screens reach
@@ -178,11 +183,22 @@ class AppContainer(val application: Application) {
 
     private val lichessSyncLock = Mutex()
     private var lastLichessSync: Instant? = null
+    private var lastLichessActivitySync: Instant? = null
+
+    /**
+     * While a sync that imports automatically runs, Home hides the offers it's about to log, so no
+     * banner flashes up only to vanish (iOS `isHoldingAutomaticImports`).
+     */
+    val holdingLichessImports = MutableStateFlow(false)
+
+    /** The last automatic import, for Home's Undo; cleared once it's shown or undone. */
+    val lastLichessImport = MutableStateFlow<List<LoggedLichessBatch>?>(null)
 
     /**
      * Ratings, every activity kind, then new studies, one request at a time, whenever the app comes
      * to the foreground (iOS's `scenePhase == .active` hook), so offers reach Home without opening
-     * Profile. At most every two minutes, and never two runs at once.
+     * Profile. Never two runs at once. Activity at most every five minutes, a clock moved back
+     * allowed (iOS `shouldSync`); ratings and studies at most every two.
      */
     fun syncLichessSoon() {
         appScope.launch {
@@ -190,14 +206,30 @@ class AppContainer(val application: Application) {
             try {
                 if (lichessCredentials.token() == null) return@launch
                 val now = Instant.now()
-                if (lastLichessSync?.let { Duration.between(it, now) < Duration.ofMinutes(2) } == true) return@launch
-                lastLichessSync = now
-                lichessSync.syncRatings()
-                lichessSync.syncActivity()
-                lichessSync.syncStudies()
+                val other = lastLichessSync?.let { Duration.between(it, now) < Duration.ofMinutes(2) && !now.isBefore(it) } != true
+                val activity = LichessActivityBatch.shouldSync(lastLichessActivitySync, now)
+                if (other) lastLichessSync = now
+                if (activity) lastLichessActivitySync = now
+                if (other) lichessSync.syncRatings()
+                if (activity) syncLichessActivity()
+                if (other) lichessSync.syncStudies()
             } finally {
                 lichessSyncLock.unlock()
             }
+        }
+    }
+
+    private suspend fun syncLichessActivity() {
+        val automatic = preferences.lichessAddsActivityAutomatically.first()
+        holdingLichessImports.value = automatic
+        try {
+            lichessSync.syncActivity()
+            if (!automatic) return
+            val logged = store.importLichessActivityAutomatically(preferences.firstLaunch())
+            logged.forEach { _ -> track(AnalyticsEvent.LICHESS_ACTIVITY_BATCH_TRACKED) }
+            if (logged.isNotEmpty()) lastLichessImport.value = logged
+        } finally {
+            holdingLichessImports.value = false
         }
     }
 
