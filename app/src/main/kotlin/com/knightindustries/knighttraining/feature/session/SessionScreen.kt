@@ -1,6 +1,7 @@
 package com.knightindustries.knighttraining.feature.session
 
 import android.widget.Toast
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -184,15 +185,26 @@ private fun TimerContent(session: PracticeSession, viewModel: SessionViewModel, 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
-            Text(
-                clockText(session.segmentElapsedSeconds(now)),
-                // The shadow keeps the digits legible as the bright blobs drift behind them.
-                style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum", shadow = clockShadow()),
-                color = if (session.isPaused) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                // As large as iOS's 96 pt where it fits, smaller once hours join the minutes.
-                autoSize = TextAutoSize.StepBased(minFontSize = 48.sp, maxFontSize = 96.sp),
-            )
+            // The halo keeps the digits legible as the bright blobs drift behind them. A text style
+            // holds one shadow, so the clock is drawn twice: the wide layer under the tight one,
+            // the copy hidden from TalkBack so the clock reads once.
+            val (tight, wide) = clockShadows()
+            val clock = clockText(session.segmentElapsedSeconds(now))
+            val clockStyle = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
+            val clockColor = if (session.isPaused) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+            Box(contentAlignment = Alignment.Center) {
+                for ((shadow, isCopy) in listOf(wide to true, tight to false)) {
+                    Text(
+                        clock,
+                        style = clockStyle.copy(shadow = shadow),
+                        color = clockColor,
+                        maxLines = 1,
+                        // As large as iOS's 96 pt where it fits, smaller once hours join the minutes.
+                        autoSize = TextAutoSize.StepBased(minFontSize = 48.sp, maxFontSize = 96.sp),
+                        modifier = if (isCopy) Modifier.clearAndSetSemantics { } else Modifier,
+                    )
+                }
+            }
             if (session.isPaused) Text(stringResource(R.string.session_paused), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (session.hasMultipleSegments) {
                 Text(stringResource(R.string.total_this_session, clockText(session.elapsedSeconds(now))), color = MaterialTheme.colorScheme.onSurfaceVariant)

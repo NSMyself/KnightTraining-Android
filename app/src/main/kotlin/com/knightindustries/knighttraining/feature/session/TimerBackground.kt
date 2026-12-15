@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -120,12 +121,21 @@ fun DimmedNotice(state: TimerBackgroundState) {
     }
 }
 
-/** A halo in the background color: a dark shadow on navy, a soft cream glow on cream, so the clock lifts off the blobs. */
+/**
+ * The halo's two layers in the background color (iOS 79b2427): a tight one that outlines the
+ * digits, over a wide one that dims the blobs around the clock. A dark shadow on navy, a soft cream
+ * glow on cream.
+ */
 @Composable
-fun clockShadow(): Shadow {
-    val blur = with(LocalDensity.current) { 20.dp.toPx() }
-    val color = Palette.background.copy(alpha = 0.7f)
-    return remember(blur, color) { Shadow(color, blurRadius = blur) }
+fun clockShadows(): Pair<Shadow, Shadow> {
+    val density = LocalDensity.current
+    val color = Palette.background
+    return remember(density, color) {
+        with(density) {
+            Shadow(color.copy(alpha = 0.9f), offset = Offset(0f, 2.dp.toPx()), blurRadius = 4.dp.toPx()) to
+                Shadow(color.copy(alpha = 0.85f), blurRadius = 28.dp.toPx())
+        }
+    }
 }
 
 @Composable

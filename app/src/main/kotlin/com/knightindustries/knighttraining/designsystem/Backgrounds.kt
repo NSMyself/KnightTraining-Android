@@ -90,8 +90,9 @@ fun AnimatedMeshBackground(isAnimating: Boolean, modifier: Modifier = Modifier, 
         BlobStyle(GlowColors.cyan(), sizeScale = 0.6f, opacity = 0.8f),
     )
     val isDark = Palette.current.isDark
-    // Held back in dark too: at full strength overlapping blues blew out to a flat electric blue.
-    val opacityScale = if (isDark) 0.7f else 0.35f
+    // Held back slightly in dark: at full strength overlapping blues blew out to a flat electric
+    // blue, and at 0.7 the screen lost its liveliness (iOS 7af4aec).
+    val opacityScale = if (isDark) 0.9f else 0.35f
     val blend = if (isDark) BlendMode.Plus else BlendMode.SrcOver
     LaunchedEffect(size) {
         if (blobs == null && size.width > 0 && size.height > 0) blobs = MeshBlob.make(size.width / density, size.height / density, styles.map { it.sizeScale })
