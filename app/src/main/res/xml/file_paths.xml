@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="shares" path="shares/" />
+    <!-- Cover photos while the camera writes them, before they're scaled into files/covers/. -->
+    <cache-path name="captures" path="captures/" />
 </paths>

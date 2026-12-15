@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import com.knightindustries.knighttraining.designsystem.glowTopAppBarColors
+import com.knightindustries.knighttraining.designsystem.Palette
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.knightindustries.knighttraining.ui.ScrollToTopOnReselect
 import androidx.compose.foundation.clickable
@@ -71,6 +72,14 @@ import com.knightindustries.knighttraining.core.model.ResourceKind
 import com.knightindustries.knighttraining.core.store.observeAllResources
 import com.knightindustries.knighttraining.ui.LabeledFab
 import com.knightindustries.knighttraining.ui.kindOrder
+import com.knightindustries.knighttraining.ui.kindNameRes
+import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import com.knightindustries.knighttraining.ui.kindPluralRes
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -102,7 +111,7 @@ class ResourcesViewModel(container: AppContainer) : ViewModel() {
 fun ResourcesScreen(
     viewModel: ResourcesViewModel,
     onOpen: (UUID) -> Unit,
-    onAdd: () -> Unit,
+    onAdd: (kindCode: String) -> Unit,
     contentPadding: PaddingValues,
     onSeeAll: (String) -> Unit = {},
 ) {
@@ -141,7 +150,7 @@ fun ResourcesScreen(
                 colors = glowTopAppBarColors(),
             )
         },
-        floatingActionButton = { LabeledFab(Icons.Rounded.Add, stringResource(R.string.add_resource), onAdd) },
+        floatingActionButton = { AddResourceFab(onAdd) },
         // The tab's background is drawn behind it.
         containerColor = Color.Transparent,
     ) { padding ->
@@ -205,6 +214,35 @@ fun ResourcesScreen(
         }
     }
 }
+
+/**
+ * "+" opens a menu of kinds in iOS's fixed order (Book, Course, Article, Video, Lichess study),
+ * each to its own Add screen: the kind is decided before the form, never inside it.
+ */
+@Composable
+private fun AddResourceFab(onAdd: (String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Box {
+        LabeledFab(Icons.Rounded.Add, stringResource(R.string.add_resource)) { open = true }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            addMenuOrder.forEach { (code, icon) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(kindNameRes(code))) },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    onClick = { open = false; onAdd(code) },
+                )
+            }
+        }
+    }
+}
+
+private val addMenuOrder = listOf(
+    ResourceKind.BOOK to Icons.AutoMirrored.Outlined.MenuBook,
+    ResourceKind.COURSE to Icons.Outlined.School,
+    ResourceKind.ARTICLE to Icons.AutoMirrored.Outlined.Article,
+    ResourceKind.VIDEO to Icons.Outlined.PlayCircle,
+    ResourceKind.LICHESS_STUDY to Icons.Outlined.GridOn,
+)
 
 /** In progress by recency, then not started, then finished (iOS `LichessStudyList`). */
 internal val studyOrder = compareBy<Resource>({ it.status().let { s -> listOf(ResourceStatus.IN_PROGRESS, ResourceStatus.NOT_STARTED, ResourceStatus.COMPLETED).indexOf(s) } })
@@ -272,22 +310,24 @@ private fun EmptyState(icon: ImageVector, title: String, vararg body: String) {
 @Composable
 fun ResourceBadges(resource: Resource, modifier: Modifier = Modifier) {
     val studied = resource.kind.code == ResourceKind.COURSE || resource.kind.code == ResourceKind.LICHESS_STUDY
+    // iOS `ResourceBadgeType` since fc6c78b: a surface chip whose text carries the meaning, readable in both modes.
     val badges = buildList {
-        if (resource.isAutoImported) add(R.string.auto_imported to Color(0xFF6B6B76))
+        if (resource.isAutoImported) add(R.string.auto_imported to Palette.textSecondary)
         when {
-            resource.isInProgress -> add((if (studied) R.string.badge_studying else R.string.badge_reading) to Color(0xFF5C7CAF))
-            resource.isCompleted -> add(R.string.status_completed to Color(0xFF5C9A6E))
+            resource.isInProgress -> add((if (studied) R.string.badge_studying else R.string.badge_reading) to Palette.accentText)
+            resource.isCompleted -> add(R.string.status_completed to Palette.success)
         }
     }
     if (badges.isEmpty()) return
+    val chip = Palette.surface
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         badges.forEach { (label, color) ->
             Text(
                 stringResource(label),
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
+                color = color,
                 maxLines = 1,
-                modifier = Modifier.background(color, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp),
+                modifier = Modifier.background(chip, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp),
             )
         }
     }

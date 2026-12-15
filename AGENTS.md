@@ -288,8 +288,29 @@ maintainer confirms how interactions *feel* on a device themselves.
    `SharedCourse`: Chessable's id from the URL, ChessMood's from its cover image path, else the
    slug) and linked to its catalog row after each share and each new catalog, filling author and
    cover only where empty; sharing a course already in the library is skipped, any other link is
-   always saved, as on iOS (`SharedCourseTest`). Not yet: YouTube playlist import (needs an
-   Android-restricted API key from the maintainer).
+   always saved, as on iOS (`SharedCourseTest`). Badges and the finish sheet's stars use
+   `Palette` tokens (iOS fc6c78b).
+
+   **Adding follows iOS's rework (2026-12-15).** The "+" is a menu of kinds (Book, Course,
+   Article, Video, Lichess study), each opening its own full-screen Add screen with a close
+   action and a pinned "Add to Library"; saved resources are owned (`isOwned`). Book: Find a
+   book (`BookSearchModel`: 3 characters, 400 ms pause, an ISBN goes to Google then Open
+   Library, titles to Open Library's search; Google is skipped for 10 minutes after a 429), then
+   the fields, the cover and the link last. Course: Browse courses opens the catalog in its own
+   sheet, provider remembered in DataStore; a tap adds, a second undoes, and closing it after
+   adding closes Add Course too. Article: link first, filling the rest. Video and Lichess study
+   are core models (`VideoImportModel`, `StudyImportModel`, iOS's tests ported) with a preview,
+   a playlist's videos picked inline, and a duplicate offering View in Library. Covers: Take
+   Photo (`TakePicture` into `cache/captures`, no CAMERA permission), Choose from Library and
+   Remove Image, downscaled to 1600 px at JPEG 85, a replaced cover's file deleted. Link a
+   Resource (sessions, plan blocks) has kind chips for kinds present and In Progress / Not
+   Started / Completed groups; a "None" row shows only when something is attached, where iOS
+   has a "Currently attached" card. The YouTube Data API key is `youtube.apiKey` in
+   `local.properties` (never committed), in every build type, sent with `X-Android-Package`
+   and `X-Android-Cert` (the signing certificate's SHA-1, read at runtime, so Play App Signing's
+   SHA-1 must be on the key). Without it, as iOS's `isConfigured = false`: single videos preview
+   from page tags with no duration, playlists say they couldn't load, and playlist choice is
+   hidden. Not yet: scanning a book's barcode (deferred by the maintainer, 2026-12-15).
 4. Lichess: OAuth, Elo, activity sync (one request at a time, 60s after a 429), milestones.
    **Built 2026-11-12**:
    - Core: `core/lichess/` (payload models, `LichessClient` + `LichessRequestGate`, `LichessSync`).

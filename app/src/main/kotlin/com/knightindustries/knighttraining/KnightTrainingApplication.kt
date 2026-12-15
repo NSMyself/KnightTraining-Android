@@ -16,8 +16,11 @@ import com.knightindustries.knighttraining.core.analytics.OkHttpFantasmaTranspor
 import com.knightindustries.knighttraining.core.lichess.LichessClient
 import com.knightindustries.knighttraining.core.lichess.LichessSync
 import com.knightindustries.knighttraining.core.model.LichessActivityBatch
+import com.knightindustries.knighttraining.core.net.BookLookupService
 import com.knightindustries.knighttraining.core.net.CatalogSync
+import com.knightindustries.knighttraining.core.net.LinkMetadataService
 import com.knightindustries.knighttraining.core.net.ResourceEnricher
+import com.knightindustries.knighttraining.core.net.YouTubeService
 import com.knightindustries.knighttraining.core.persistence.AppDatabase
 import com.knightindustries.knighttraining.core.persistence.AppDatabase.Companion.configure
 import com.knightindustries.knighttraining.core.store.GoalCompletionSnapshot
@@ -29,6 +32,7 @@ import com.knightindustries.knighttraining.data.AppPreferences
 import com.knightindustries.knighttraining.data.InstallIdentity
 import com.knightindustries.knighttraining.debug.Diagnostics
 import com.knightindustries.knighttraining.debug.FeatureFlags
+import com.knightindustries.knighttraining.feature.resources.youTubeService
 import com.knightindustries.knighttraining.feedback.Feedback
 import com.knightindustries.knighttraining.feedback.FeedbackEvent
 import com.knightindustries.knighttraining.lichess.LichessAuth
@@ -116,8 +120,17 @@ class AppContainer(val application: Application) {
     /** The practice session in progress, if any, and its notification. */
     val sessions = SessionRepository(application, SessionNotifier(application))
 
-    /** What a pasted or shared link can tell the add-resource form. */
+    /** What a shared link can tell the share import. */
     val enricher = ResourceEnricher()
+
+    /** A page's title, author and image: Add Article/Book/Course's link, Add Video and Add Study's preview. */
+    val linkMetadata = LinkMetadataService()
+
+    /** Books by ISBN or title (Find a book, a link's ISBN). One instance, so Google's 429 backoff holds across lookups. */
+    val bookLookup = BookLookupService()
+
+    /** The YouTube Data API: unconfigured until `youtube.apiKey` is set (see `youTubeService`). */
+    val youTube: YouTubeService by lazy { youTubeService(application) }
 
     /** The course catalog, re-fetched with its ETag (a cheap 304 when unchanged). */
     val catalogSync = CatalogSync(store, preferences.catalogEtags)

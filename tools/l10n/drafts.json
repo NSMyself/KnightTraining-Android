@@ -746,24 +746,6 @@
   "de": "Ressource hinzufügen",
   "fr": "Ajouter une ressource"
  },
- "add_manually": {
-  "pt-PT": "Adicionar manualmente",
-  "es": "Agregar manualmente",
-  "pt-BR": "Adicionar manualmente",
-  "nl": "Handmatig toevoegen",
-  "it": "Aggiungi manualmente",
-  "de": "Manuell hinzufügen",
-  "fr": "Ajouter manuellement"
- },
- "browse_catalog": {
-  "pt-PT": "Explorar catálogo",
-  "es": "Explorar catálogo",
-  "pt-BR": "Explorar catálogo",
-  "nl": "Catalogus bekijken",
-  "it": "Sfoglia il catalogo",
-  "de": "Katalog durchsuchen",
-  "fr": "Parcourir le catalogue"
- },
  "resource_link": {
   "pt-PT": "Link (opcional)",
   "es": "Enlace (opcional)",
@@ -772,24 +754,6 @@
   "it": "Link (facoltativo)",
   "de": "Link (optional)",
   "fr": "Lien (facultatif)"
- },
- "resource_link_hint": {
-  "pt-PT": "Cola um link para preencher os detalhes",
-  "es": "Pega un enlace para completar los detalles",
-  "pt-BR": "Cole um link para preencher os detalhes",
-  "nl": "Plak een link om de details in te vullen",
-  "it": "Incolla un link per compilare i dettagli",
-  "de": "Füge einen Link ein, um die Details auszufüllen",
-  "fr": "Colle un lien pour remplir les détails"
- },
- "looking_up_link": {
-  "pt-PT": "A procurar o link…",
-  "es": "Buscando el enlace…",
-  "pt-BR": "Buscando o link…",
-  "nl": "Link opzoeken…",
-  "it": "Ricerca del link…",
-  "de": "Link wird gesucht…",
-  "fr": "Recherche du lien…"
  },
  "resource_title": {
   "pt-PT": "Título",
@@ -862,60 +826,6 @@
   "it": "Copertina",
   "de": "Cover",
   "fr": "Couverture"
- },
- "choose_photo": {
-  "pt-PT": "Escolher uma foto",
-  "es": "Elegir una foto",
-  "pt-BR": "Escolher uma foto",
-  "nl": "Foto kiezen",
-  "it": "Scegli una foto",
-  "de": "Foto auswählen",
-  "fr": "Choisir une photo"
- },
- "remove_cover": {
-  "pt-PT": "Remover capa",
-  "es": "Quitar portada",
-  "pt-BR": "Remover capa",
-  "nl": "Omslag verwijderen",
-  "it": "Rimuovi copertina",
-  "de": "Cover entfernen",
-  "fr": "Retirer la couverture"
- },
- "catalog_empty": {
-  "pt-PT": "Não foi possível carregar o catálogo. Podes adicionar um curso manualmente.",
-  "es": "No se pudo cargar el catálogo. Igual puedes agregar un curso a mano.",
-  "pt-BR": "Não foi possível carregar o catálogo. Você ainda pode adicionar um curso manualmente.",
-  "nl": "De catalogus kon niet worden geladen. Je kunt een cursus nog steeds handmatig toevoegen.",
-  "it": "Impossibile caricare il catalogo. Puoi comunque aggiungere un corso a mano.",
-  "de": "Der Katalog konnte nicht geladen werden. Du kannst einen Kurs trotzdem manuell hinzufügen.",
-  "fr": "Impossible de charger le catalogue. Tu peux quand même ajouter un cours à la main."
- },
- "chessmood_learn_more": {
-  "pt-PT": "Saber mais sobre a ChessMood",
-  "es": "Más información sobre ChessMood",
-  "pt-BR": "Saiba mais sobre a ChessMood",
-  "nl": "Meer over ChessMood",
-  "it": "Scopri di più su ChessMood",
-  "de": "Mehr über ChessMood",
-  "fr": "En savoir plus sur ChessMood"
- },
- "language_section_preferred": {
-  "pt-PT": "Na tua língua",
-  "es": "En tu idioma",
-  "pt-BR": "No seu idioma",
-  "nl": "In je eigen taal",
-  "it": "Nella tua lingua",
-  "de": "In deiner Sprache",
-  "fr": "Dans ta langue"
- },
- "language_section_english": {
-  "pt-PT": "Inglês",
-  "es": "Inglés",
-  "pt-BR": "Inglês",
-  "nl": "Engels",
-  "it": "Inglese",
-  "de": "Englisch",
-  "fr": "Anglais"
  },
  "time_invested": {
   "pt-PT": "Tempo investido",
@@ -1096,15 +1006,6 @@
   "it": "Collega una risorsa per seguire il tempo che ci dedichi",
   "de": "Verknüpfe eine Ressource, um deine Zeit damit zu erfassen",
   "fr": "Lie une ressource pour suivre le temps que tu y passes"
- },
- "choose_resource": {
-  "pt-PT": "Escolher um recurso",
-  "es": "Elegir un recurso",
-  "pt-BR": "Escolher um recurso",
-  "nl": "Bron kiezen",
-  "it": "Scegli una risorsa",
-  "de": "Ressource auswählen",
-  "fr": "Choisir une ressource"
  },
  "reminder_days_left": {
   "pt-PT": {
@@ -2300,5 +2201,155 @@
   "it": "Il prossimo",
   "de": "Als Nächstes",
   "fr": "Ensuite"
+ },
+ "video_count": {
+  "de": {
+   "one": "%d Video",
+   "other": "%d Videos"
+  },
+  "es": {
+   "one": "%d video",
+   "other": "%d videos"
+  },
+  "fr": {
+   "one": "%d vidéo",
+   "other": "%d vidéos"
+  },
+  "it": {
+   "one": "%d video",
+   "other": "%d video"
+  },
+  "nl": {
+   "one": "%d video",
+   "other": "%d video's"
+  },
+  "pt-BR": {
+   "one": "%d vídeo",
+   "other": "%d vídeos"
+  },
+  "pt-PT": {
+   "one": "%d vídeo",
+   "other": "%d vídeos"
+  }
+ },
+ "videos_already_in_library": {
+  "de": {
+   "one": "%d Video schon in deiner Bibliothek",
+   "other": "%d Videos schon in deiner Bibliothek"
+  },
+  "es": {
+   "one": "%d video ya está en tu biblioteca",
+   "other": "%d videos ya están en tu biblioteca"
+  },
+  "fr": {
+   "one": "%d vidéo déjà dans ta bibliothèque",
+   "other": "%d vidéos déjà dans ta bibliothèque"
+  },
+  "it": {
+   "one": "%d video già nella tua libreria",
+   "other": "%d video già nella tua libreria"
+  },
+  "nl": {
+   "one": "%d video al in je bibliotheek",
+   "other": "%d video's al in je bibliotheek"
+  },
+  "pt-BR": {
+   "one": "%d vídeo já está na sua biblioteca",
+   "other": "%d vídeos já estão na sua biblioteca"
+  },
+  "pt-PT": {
+   "one": "%d vídeo já está na tua biblioteca",
+   "other": "%d vídeos já estão na tua biblioteca"
+  }
+ },
+ "private_videos_left_out": {
+  "de": {
+   "one": "%d privates oder gelöschtes Video ausgelassen",
+   "other": "%d private oder gelöschte Videos ausgelassen"
+  },
+  "es": {
+   "one": "Se omitió %d video privado o eliminado",
+   "other": "Se omitieron %d videos privados o eliminados"
+  },
+  "fr": {
+   "one": "%d vidéo privée ou supprimée ignorée",
+   "other": "%d vidéos privées ou supprimées ignorées"
+  },
+  "it": {
+   "one": "%d video privato o eliminato escluso",
+   "other": "%d video privati o eliminati esclusi"
+  },
+  "nl": {
+   "one": "%d privé- of verwijderde video weggelaten",
+   "other": "%d privé- of verwijderde video's weggelaten"
+  },
+  "pt-BR": {
+   "one": "%d vídeo privado ou excluído ficou de fora",
+   "other": "%d vídeos privados ou excluídos ficaram de fora"
+  },
+  "pt-PT": {
+   "one": "%d vídeo privado ou eliminado ficou de fora",
+   "other": "%d vídeos privados ou eliminados ficaram de fora"
+  }
+ },
+ "repeated_videos_shown_once": {
+  "de": {
+   "one": "%d doppeltes Video nur einmal angezeigt",
+   "other": "%d doppelte Videos nur einmal angezeigt"
+  },
+  "es": {
+   "one": "%d video repetido se muestra una sola vez",
+   "other": "%d videos repetidos se muestran una sola vez"
+  },
+  "fr": {
+   "one": "%d vidéo en double affichée une seule fois",
+   "other": "%d vidéos en double affichées une seule fois"
+  },
+  "it": {
+   "one": "%d video ripetuto mostrato una sola volta",
+   "other": "%d video ripetuti mostrati una sola volta"
+  },
+  "nl": {
+   "one": "%d dubbele video één keer getoond",
+   "other": "%d dubbele video's één keer getoond"
+  },
+  "pt-BR": {
+   "one": "%d vídeo repetido aparece só uma vez",
+   "other": "%d vídeos repetidos aparecem só uma vez"
+  },
+  "pt-PT": {
+   "one": "%d vídeo repetido aparece só uma vez",
+   "other": "%d vídeos repetidos aparecem só uma vez"
+  }
+ },
+ "import_n_videos": {
+  "de": {
+   "one": "%d Video importieren",
+   "other": "%d Videos importieren"
+  },
+  "es": {
+   "one": "Importar %d video",
+   "other": "Importar %d videos"
+  },
+  "fr": {
+   "one": "Importer %d vidéo",
+   "other": "Importer %d vidéos"
+  },
+  "it": {
+   "one": "Importa %d video",
+   "other": "Importa %d video"
+  },
+  "nl": {
+   "one": "%d video importeren",
+   "other": "%d video's importeren"
+  },
+  "pt-BR": {
+   "one": "Importar %d vídeo",
+   "other": "Importar %d vídeos"
+  },
+  "pt-PT": {
+   "one": "Importar %d vídeo",
+   "other": "Importar %d vídeos"
+  }
  }
 }

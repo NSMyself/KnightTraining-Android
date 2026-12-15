@@ -46,6 +46,10 @@ data class WeeklyReviewRoute(val weeklyPlanId: String) : Route
 @Serializable
 data class ResourceDetailRoute(val resourceId: String) : Route
 
+/** Add a resource of one kind, picked from Resources' "+" menu (iOS's full-screen Add screens). */
+@Serializable
+data class AddResourceRoute(val kindCode: String) : Route
+
 /** Every resource of one kind: the shelf for books and courses, the full list for studies. */
 @Serializable
 data class ResourceKindRoute(val kindCode: String) : Route

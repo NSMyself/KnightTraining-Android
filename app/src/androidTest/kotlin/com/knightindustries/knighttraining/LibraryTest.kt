@@ -68,13 +68,16 @@ class LibraryTest {
         compose.waitUntilAtLeastOneExists(hasText(text(R.string.library_empty_title)), 5_000)
         screenshot("30_library_empty")
 
+        // "+" opens the kind menu; Book opens the full-screen Add Book form.
         compose.onNodeWithText(text(R.string.add_resource)).performClick()
-        compose.waitUntilAtLeastOneExists(hasText(text(R.string.resource_title)), 5_000)
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.kind_book)) and hasClickAction(), 5_000)
+        compose.onNode(hasText(text(R.string.kind_book)) and hasClickAction()).performClick()
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.find_book)), 5_000)
         compose.onNode(hasText(text(R.string.resource_title)) and hasSetTextAction()).performTextInput("My System")
         compose.onNode(hasText(text(R.string.resource_author)) and hasSetTextAction()).performTextInput("Aron Nimzowitsch")
         screenshot("31_add_resource")
-        // The keyboard is up, so the button sits below the sheet's visible area until scrolled to.
-        compose.onNode(hasText(text(R.string.add)) and hasClickAction()).performScrollTo().performClick()
+        // Pinned below the form, so it stays reachable with the keyboard up.
+        compose.onNode(hasText(text(R.string.add_to_library)) and hasClickAction()).performClick()
 
         compose.waitUntilAtLeastOneExists(hasText("My System"), 5_000)
         compose.waitUntilAtLeastOneExists(hasText(text(R.string.kinds_book)), 5_000)

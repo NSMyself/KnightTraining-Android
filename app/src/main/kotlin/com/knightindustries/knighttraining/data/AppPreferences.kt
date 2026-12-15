@@ -39,6 +39,18 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { it[homeLayoutKey] = ids.joinToString(",") }
     }
 
+    private val catalogProviderKey = stringPreferencesKey("catalog_provider")
+
+    /**
+     * Browse courses' provider: ChessMood for a new user (curated, with covers, and the partner),
+     * then whichever was picked last (iOS `catalogProvider`).
+     */
+    val catalogProvider: Flow<String?> = context.dataStore.data.map { it[catalogProviderKey] }
+
+    suspend fun setCatalogProvider(platform: String) {
+        context.dataStore.edit { it[catalogProviderKey] = platform }
+    }
+
     suspend fun resetHomeLayout() {
         context.dataStore.edit { it.remove(homeLayoutKey) }
     }

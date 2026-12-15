@@ -25,9 +25,18 @@ val releaseSigning: Properties? = if (keystoreProperties.exists()) {
  * `local.properties` (gitignored). Debug builds only, the only ones that report; empty when unset,
  * and the debug menu then says so.
  */
-val cerberusApiKey: String = rootProject.file("local.properties").takeIf { it.exists() }
+val localProperties: Properties? = rootProject.file("local.properties").takeIf { it.exists() }
     ?.let { file -> Properties().also { properties -> file.inputStream().use { properties.load(it) } } }
-    ?.getProperty("cerberus.apiKey").orEmpty()
+
+val cerberusApiKey: String = localProperties?.getProperty("cerberus.apiKey").orEmpty()
+
+/**
+ * The YouTube Data API key (Add Video's durations and playlists), from `youtube.apiKey` in
+ * `local.properties` (gitignored), in debug and release alike. Restricted in Google's console to
+ * this package and its signing certificates, which the app sends as headers. Empty when unset:
+ * Add Video then works as iOS does without a key (single videos from the page, no playlists).
+ */
+val youTubeApiKey: String = localProperties?.getProperty("youtube.apiKey").orEmpty()
 
 android {
     namespace = "com.knightindustries.knighttraining"
@@ -43,6 +52,7 @@ android {
         versionCode = 2
         versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "YOUTUBE_API_KEY", "\"$youTubeApiKey\"")
     }
 
     signingConfigs {

@@ -1,8 +1,5 @@
 package com.knightindustries.knighttraining.feature.resources
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,19 +11,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.knightindustries.knighttraining.R
@@ -52,7 +48,6 @@ import com.knightindustries.knighttraining.ui.kindOrder
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun EditResourceSheet(resource: Resource, onDismiss: () -> Unit, onSave: (Resource) -> Unit) {
-    val context = LocalContext.current
     var kind by rememberSaveable { mutableStateOf(resource.kind.code) }
     var title by rememberSaveable { mutableStateOf(resource.title) }
     var author by rememberSaveable { mutableStateOf(resource.author.orEmpty()) }
@@ -62,9 +57,6 @@ fun EditResourceSheet(resource: Resource, onDismiss: () -> Unit, onSave: (Resour
     var publisher by rememberSaveable { mutableStateOf(resource.publisher.orEmpty()) }
     var owned by rememberSaveable { mutableStateOf(resource.isOwned) }
     var imageUrl by rememberSaveable { mutableStateOf(resource.imageUrl) }
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
-        picked?.let { saveCoverPhoto(context, it) }?.let { imageUrl = it }
-    }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -72,14 +64,9 @@ fun EditResourceSheet(resource: Resource, onDismiss: () -> Unit, onSave: (Resour
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.edit), style = MaterialTheme.typography.headlineSmall)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                ResourceCover(resource.copy(kind = ResourceKind(resource.kind.id, kind), imageUrl = imageUrl), Modifier.width(80.dp))
-                Column {
-                    OutlinedButton(onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Text(stringResource(R.string.choose_photo))
-                    }
-                    if (imageUrl != null) TextButton(onClick = { imageUrl = null }) { Text(stringResource(R.string.remove_cover)) }
-                }
+            // Take Photo, Choose from Library, Remove Image (iOS: the large thumbnail with a camera badge).
+            CoverImagePicker(imageUrl, kind, onChange = { imageUrl = it }, thumbnailWidth = 80) {
+                Icon(Icons.Rounded.PhotoCamera, contentDescription = stringResource(R.string.change_cover_image), tint = MaterialTheme.colorScheme.primary)
             }
             Text(stringResource(R.string.resource_kind), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
