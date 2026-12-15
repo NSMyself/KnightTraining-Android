@@ -55,7 +55,13 @@ for path in (ios_app, ios_core):
         locs = e.get('localizations', {})
         src = locs.get('en', {}).get('stringUnit', {}).get('value', key)
         trans = {l: locs[l]['stringUnit']['value'] for l in LANGS if 'stringUnit' in locs.get(l, {})}
-        if trans:
+        if not trans:
+            continue
+        # An entry keyed by its own English wins over a semantic key (`onboarding.library.upNext`)
+        # with the same English: those carry wording tuned for one spot.
+        if src == key:
+            catalog[norm(src)] = trans
+        else:
             catalog.setdefault(norm(src), trans)
 
 drafts = json.load(open(drafts_path)) if os.path.exists(drafts_path) else {}
