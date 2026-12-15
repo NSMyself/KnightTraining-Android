@@ -606,7 +606,6 @@
     <string name="stat_training_streak">Trainingsserie</string>
     <string name="stat_choose_title">Wähle eine Statistik</string>
     <string name="stat_choose_hint_tap">Tippe, um eine Statistik zu wählen</string>
-    <string name="chart_hours">Stunden</string>
     <string name="chart_no_training">Noch kein Training erfasst</string>
     <string name="chart_no_training_body">Erfasse eine Einheit, um hier deine Stunden und Wertungszahl zu sehen.</string>
     <string name="well_done">Gut gemacht!</string>

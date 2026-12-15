@@ -606,7 +606,6 @@
     <string name="stat_training_streak">Trainingsreeks</string>
     <string name="stat_choose_title">Kies een statistiek</string>
     <string name="stat_choose_hint_tap">Tik om een statistiek te kiezen</string>
-    <string name="chart_hours">Uren</string>
     <string name="chart_no_training">Nog geen training geregistreerd</string>
     <string name="chart_no_training_body">Registreer een sessie om hier je uren en rating te zien.</string>
     <string name="well_done">Goed gedaan!</string>

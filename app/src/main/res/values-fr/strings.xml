@@ -623,7 +623,6 @@
     <string name="stat_training_streak">Série d\'entraînement</string>
     <string name="stat_choose_title">Choisis une statistique</string>
     <string name="stat_choose_hint_tap">Touche pour choisir une statistique</string>
-    <string name="chart_hours">Heures</string>
     <string name="chart_no_training">Aucun entraînement enregistré pour l\'instant</string>
     <string name="chart_no_training_body">Enregistre une séance pour voir tes heures et ton classement ici.</string>
     <string name="well_done">Bien joué !</string>
