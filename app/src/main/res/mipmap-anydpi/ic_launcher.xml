@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- iOS's app icon (2026-11-23), a single flattened image: it is the whole background layer,
+<!-- iOS's app icon (2026-12-15, iOS 2eca740), a single flattened image: it is the whole background layer,
      scaled into the 72dp safe zone so no launcher mask cuts the knight, over the palette's navy.
      The monochrome layer, the knight's silhouette keyed out of it, drives Android 13+ themed icons. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
