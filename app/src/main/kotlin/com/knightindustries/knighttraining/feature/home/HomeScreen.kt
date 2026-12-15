@@ -15,6 +15,7 @@ import com.knightindustries.knighttraining.designsystem.glowTopAppBarColors
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.knightindustries.knighttraining.ui.ScrollToTopOnReselect
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -407,13 +408,14 @@ private fun CallToAction(title: String, body: String, action: String, onClick: (
 
 /**
  * A goal and its progress; tapping it opens its details. A completed one can still be trained
- * (the target is a floor) and offers "Add more".
+ * (the target is a floor) and offers "Add more". Not [interactive], it's a picture of one: the
+ * onboarding's first-week example (iOS draws that with Home's `UpcomingTaskView` too).
  */
 @Composable
-private fun GoalRow(goal: WeeklyGoal, onOpen: () -> Unit, onStart: () -> Unit, onAddMore: () -> Unit) {
+internal fun GoalRow(goal: WeeklyGoal, onOpen: () -> Unit, onStart: () -> Unit, onAddMore: () -> Unit, interactive: Boolean = true) {
     val title = goalTitle(goal)
     ListItem(
-        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.goal_details), onClick = onOpen),
+        modifier = if (interactive) Modifier.clickable(onClickLabel = stringResource(R.string.goal_details), onClick = onOpen) else Modifier,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
             // The check pops in when a goal completes, instead of swapping in place.
@@ -435,8 +437,12 @@ private fun GoalRow(goal: WeeklyGoal, onOpen: () -> Unit, onStart: () -> Unit, o
                 if (goal.isCompleted) {
                     IconButton(onClick = onAddMore) { Icon(Icons.Rounded.AddCircleOutline, contentDescription = stringResource(R.string.add_more)) }
                 }
-                IconButton(onClick = onStart) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.start_goal, title))
+                if (interactive) {
+                    IconButton(onClick = onStart) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.start_goal, title))
+                    }
+                } else {
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.PlayArrow, contentDescription = null) }
                 }
             }
         },

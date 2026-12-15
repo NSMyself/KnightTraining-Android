@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import com.knightindustries.knighttraining.feature.history.TrainingHistoryScreen
 import com.knightindustries.knighttraining.feature.history.TrainingHistoryViewModel
 import androidx.compose.foundation.layout.Box
-import com.knightindustries.knighttraining.designsystem.KnightTrainingTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +34,15 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.knightindustries.knighttraining.core.store.WeeklyPlanCompleted
 import com.knightindustries.knighttraining.feature.celebration.WeekCompleteDialog
+import com.knightindustries.knighttraining.feature.onboarding.OnboardingDestination
 import com.knightindustries.knighttraining.feature.onboarding.OnboardingScreen
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import com.knightindustries.knighttraining.core.store.previousWeeklyPlan
 import com.knightindustries.knighttraining.feature.review.WeeklyReviewScreen
 import com.knightindustries.knighttraining.feature.review.WeeklyReviewViewModel
@@ -107,23 +114,46 @@ fun KnightTrainingApp(pendingAction: String? = null, onActionHandled: () -> Unit
     val container = remember { AppContainer.from(application) }
     val onboarded by container.preferences.hasCompletedOnboarding.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
+    // "Create a Training Plan" on the onboarding's last page: Home opens the builder once.
+    var opensPlanBuilder by rememberSaveable { mutableStateOf(false) }
 
-    when (onboarded) {
-        null -> Unit // Not read yet: draw nothing rather than flash the wrong screen.
-        // Pinned dark in either mode, like iOS's onboarding on its fixed gradient: its white
-        // reveal and the quote are one sequence that looks the same whatever the setting.
-        false -> KnightTrainingTheme(darkTheme = true) {
-            OnboardingScreen(onFinished = { scope.launch { container.preferences.completeOnboarding() } })
+    // Leaving onboarding crossfades to Home (iOS `RoutingScreen`); an ordinary launch just shows it.
+    AnimatedContent(
+        onboarded,
+        transitionSpec = {
+            if (initialState == false) fadeIn(tween(400)) togetherWith fadeOut(tween(400))
+            else EnterTransition.None togetherWith ExitTransition.None
+        },
+        label = "onboarding",
+    ) { state ->
+        when (state) {
+            null -> Unit // Not read yet: draw nothing rather than flash the wrong screen.
+            // Only its knight page is pinned dark; the rest follows the system, as on iOS.
+            false -> OnboardingScreen(
+                onFinished = { destination ->
+                    opensPlanBuilder = destination == OnboardingDestination.CreatePlan
+                    scope.launch { container.preferences.completeOnboarding() }
+                },
+            )
+            true -> MainContent(pendingAction, onActionHandled, opensPlanBuilder, onPlanBuilderOpened = { opensPlanBuilder = false })
         }
-        true -> MainContent(pendingAction, onActionHandled)
     }
 }
 
 @Composable
-private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
+private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit, opensPlanBuilder: Boolean = false, onPlanBuilderOpened: () -> Unit = {}) {
     val backStack = rememberNavBackStack(HomeRoute)
     val top = backStack.lastOrNull()
     val application = LocalContext.current.applicationContext as Application
+
+    // Straight from onboarding's "Create a Training Plan": the builder over Home, committing
+    // this week (iOS presents `CreateTrainingPlanScreen` as a sheet over Home).
+    LaunchedEffect(opensPlanBuilder) {
+        if (opensPlanBuilder) {
+            backStack.add(CreatePlanRoute(commit = true))
+            onPlanBuilderOpened()
+        }
+    }
 
     // The week's last goal just completed, from wherever it was logged.
     var celebration by remember { mutableStateOf<WeeklyPlanCompleted?>(null) }
