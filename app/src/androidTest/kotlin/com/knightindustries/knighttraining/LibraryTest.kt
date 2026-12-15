@@ -74,7 +74,7 @@ class LibraryTest {
         compose.onNode(hasText(text(R.string.kind_book)) and hasClickAction()).performClick()
         compose.waitUntilAtLeastOneExists(hasText(text(R.string.find_book)), 5_000)
         compose.onNode(hasText(text(R.string.resource_title)) and hasSetTextAction()).performTextInput("My System")
-        compose.onNode(hasText(text(R.string.resource_author)) and hasSetTextAction()).performTextInput("Aron Nimzowitsch")
+        compose.onNode(hasText(text(R.string.author_optional)) and hasSetTextAction()).performTextInput("Aron Nimzowitsch")
         screenshot("31_add_resource")
         // Pinned below the form, so it stays reachable with the keyboard up.
         compose.onNode(hasText(text(R.string.add_to_library)) and hasClickAction()).performClick()
