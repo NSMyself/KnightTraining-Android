@@ -85,13 +85,9 @@ class CoreLoopTest {
         screenshot("03_plan_builder")
         compose.onNodeWithText(text(R.string.save)).performClick()
 
-        // Committing a week offers reminders, once.
-        compose.waitUntilAtLeastOneExists(hasText(text(R.string.reminder_offer_title)), 10_000)
-        screenshot("04a_reminders_offer")
-        compose.onNodeWithText(text(R.string.review_tip_not_now)).performClick()
-        compose.waitUntilDoesNotExist(hasText(text(R.string.reminder_offer_title)), 5_000)
-
+        // Committing no longer offers reminders (iOS 1818b7e): a saved session does.
         compose.waitUntilAtLeastOneExists(hasText("0/60"), 10_000)
+        compose.onNodeWithText(text(R.string.reminder_offer_title)).assertDoesNotExist()
         screenshot("04_home_committed")
 
         compose.onNode(hasContentDescription(text(R.string.start_goal, text(R.string.preset_item_puzzles_tactical)))).performClick()
@@ -107,6 +103,12 @@ class CoreLoopTest {
         compose.onNodeWithText(text(R.string.save)).performClick()
 
         compose.waitUntilAtLeastOneExists(hasText("12/60"), 10_000)
+
+        // The first saved session that doesn't finish the week offers reminders, once.
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.reminder_offer_title)), 10_000)
+        screenshot("07a_reminders_offer")
+        compose.onNodeWithText(text(R.string.review_tip_not_now)).performClick()
+        compose.waitUntilDoesNotExist(hasText(text(R.string.reminder_offer_title)), 5_000)
         screenshot("07_home_after_session")
     }
 

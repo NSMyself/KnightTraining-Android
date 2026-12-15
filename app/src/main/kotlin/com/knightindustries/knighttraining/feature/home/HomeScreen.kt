@@ -162,7 +162,7 @@ fun HomeScreen(
     var sharingWeek by rememberSaveable { mutableStateOf(false) }
     (state as? HomeState.Loaded)?.surface?.plan?.takeIf { sharingWeek }?.let { ShareWeekSheet(it, onDismiss = { sharingWeek = false }) }
 
-    // Once, after a week is committed. Remind me asks for notifications first.
+    // Once, after a session saved from the timer. Remind me asks for notifications first.
     val offerDue by viewModel.remindersOfferDue.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val withNotifications = rememberWithNotificationPermission()

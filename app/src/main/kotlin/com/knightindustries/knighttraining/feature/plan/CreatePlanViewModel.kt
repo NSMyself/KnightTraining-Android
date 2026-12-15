@@ -129,7 +129,6 @@ class CreatePlanViewModel(
                     commit = commitsToCurrentWeek,
                     firstLaunch = container.preferences.firstLaunch(),
                 )
-                if (commitsToCurrentWeek) container.preferences.queueRemindersOffer()
                 blocks.filter { it.resourceId != null }.forEach { _ -> container.track(AnalyticsEvent.RESOURCE_ADDED_TO_PLAN) }
                 container.track(AnalyticsEvent.TRAINING_PLAN_CREATED)
                 onSaved()

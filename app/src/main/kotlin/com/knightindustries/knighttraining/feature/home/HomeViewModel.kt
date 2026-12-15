@@ -101,7 +101,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     /** The session in progress, if any: Home shows a way back to it. */
     val session: StateFlow<PracticeSession?> = container.sessions.session
 
-    /** Whether to ask "Want a nudge?" now: once, after a week is committed. */
+    /** Whether to ask "Want a nudge?" now: once, after a session saved from the timer. */
     val remindersOfferDue: StateFlow<Boolean> = container.preferences.remindersOfferDue
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 

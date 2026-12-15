@@ -16,6 +16,8 @@ import com.knightindustries.knighttraining.core.store.goalCandidates
 import com.knightindustries.knighttraining.core.store.logPracticeSession
 import com.knightindustries.knighttraining.core.store.sessionWeekGoals
 import com.knightindustries.knighttraining.core.store.weeklyGoal
+import kotlinx.coroutines.yield
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -112,7 +114,18 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         val current = session.value ?: return
         viewModelScope.launch {
             try {
-                container.store.logPracticeSession(current, code, count, timeControlLabel, topics, container.preferences.firstLaunch())
+                // Whether this session completes the week: the celebration has the moment then.
+                var completedWeek = false
+                val watcher = launch(start = CoroutineStart.UNDISPATCHED) { container.store.weeklyPlanCompletedEvents.collect { completedWeek = true } }
+                try {
+                    container.store.logPracticeSession(current, code, count, timeControlLabel, topics, container.preferences.firstLaunch())
+                    yield()
+                } finally {
+                    watcher.cancel()
+                }
+                // iOS 1818b7e: the one-time "Want a nudge?" follows a saved session, not a commit,
+                // and waits for a later one if this session finished the week.
+                if (!completedWeek) container.preferences.queueRemindersOffer()
                 // One per segment, as iOS counts them.
                 (current.completedSegments.map { it.resourceId } + current.resourceId).forEach { resourceId ->
                     container.track(AnalyticsEvent.ACTIVITY_LOGGED)

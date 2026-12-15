@@ -160,14 +160,14 @@ class AppPreferences(private val context: Context) {
     private val remindersOfferPendingKey = booleanPreferencesKey("reminders_offer_pending")
 
     /**
-     * The "Want a nudge?" sheet (iOS `EnableRemindersSheet`): asked once, right after a week is
-     * committed, and never again once answered either way.
+     * The "Want a nudge?" sheet (iOS `EnableRemindersSheet`): asked once, after a session saved
+     * from the timer that didn't complete the week, and never again once answered either way.
      */
     val remindersOfferDue: Flow<Boolean> = context.dataStore.data.map {
         it[remindersOfferPendingKey] == true && it[remindersOfferedKey] != true && it[reminderEnabledKey] != true
     }
 
-    /** A week was just committed: offer reminders on Home, unless they were offered before. */
+    /** A session was just saved: offer reminders on Home, unless they were offered before. */
     suspend fun queueRemindersOffer() {
         context.dataStore.edit { it[remindersOfferPendingKey] = true }
     }
