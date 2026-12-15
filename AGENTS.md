@@ -43,8 +43,6 @@ re-propose either without a concrete reason.
 - **Activity types and resource kinds resolve from `Presets` in memory**, never a join: the rows
   are seeded once and never change. Resources load in one batch per query (iOS does a query per
   goal).
-- **An activity's resource is the full row.** iOS's join leaves out `description`/`isAutoImported`
-  and lets `lastAccessedAt` default to now.
 - **`findOngoingActivityId` takes the most recently started**; iOS's has no `ORDER BY`.
 - `WeeklyGoal.withProgress`/`addingProgress` weren't ported: no iOS caller, and they'd drop
   `goalTemplateId`/`isBonus`.
@@ -89,13 +87,13 @@ iOS since 2026-11-24 (maintainer, 2026-11-25: Android follows iOS here). Colors 
 `Theme.kt` fills the Material 3 scheme from it for each mode. Call sites use the scheme, or
 `Palette.*` for roles Material has no slot for (`success`, `rating`, `highlight`, the heatmap,
 `accent` as a fill); never a hex value. iOS's `docs/color-migration.md` has the mapping and what was
-deliberately left (white overlays: chart grid lines, the widgets' row fill and silhouette; the
-resource badges). One deliberate difference: Material's `primary` is iOS's `accentText`, since
+deliberately left. The widgets' row fill and silhouette (the text color at 8%) and the Progress
+chart's grid lines (the border color) have since moved off white overlays, as on iOS (2026-12). One deliberate difference: Material's `primary` is iOS's `accentText`, since
 Material draws text buttons in `primary` and iOS's fill blue is 3.4:1 on navy. So dark mode's
 filled buttons are a lighter blue with navy text, Material's own convention, where iOS fills
 `0162E4` with white; the fill blue stays as `primaryContainer` (FABs) and `Palette.accent`
-(progress, rings). Onboarding and the share-card images are pinned dark
-(`KnightTrainingTheme(darkTheme = true)`), as on iOS.
+(progress, rings). Onboarding's knight page and the share-card images are pinned dark
+(`KnightTrainingTheme(darkTheme = true)`), as on iOS; the other onboarding pages follow the system.
 
 ## App structure
 
@@ -135,8 +133,9 @@ filled buttons are a lighter blue with navy text, Material's own convention, whe
   lands on Home. Back steps to the previous page. Pinned by `OnboardingTest`.
 - **Home's plan header** (iOS `TodayTasksHeader`): the week's tracked time at the trailing edge,
   "Well done!" once every counting goal is done, and a menu with Edit plan and Share my week.
-  Committing a week (Plan this week, or a new plan from Home) queues a one-time "Want a nudge?"
-  sheet (`RemindersOfferSheet`, iOS `EnableRemindersSheet`), answered once either way. Profile
+  A session saved from the timer queues a one-time "Want a nudge?" sheet (`RemindersOfferSheet`,
+  iOS `EnableRemindersSheet`), answered once either way; not if that session completed the week
+  (the celebration has the moment), and no longer on committing a week (iOS 2026-12-11). Profile
   warns when reminders are on but notifications are blocked, with a link to fix it. Pinned by
   `PlanHeaderTest` and `CoreLoopTest`; tests reset the offer with `resetRemindersOffer()`.
 - **Weekly review and week log**: the review lists each goal's result, shows last week's words
@@ -153,7 +152,7 @@ filled buttons are a lighter blue with navy text, Material's own convention, whe
   use `glowTopAppBarColors()`; their lists sit below the bar (padding, not `contentPadding`), so
   the clear bar never shows content through it. The brand glow (`GradientBackground`, iOS
   `NewBackgroundView`) is now the app icon's blue and violet (`GlowColors`), faint on cream, and
-  backs onboarding and the timer. `AnimatedLinearProgress` is 8dp and rounded like iOS's
+  backs the timer. `AnimatedLinearProgress` is 8dp and rounded like iOS's
   `ProgressBar`, filled with the accent.
 - **The timer's background** (`feature/session/TimerBackground.kt`, `designsystem/Backgrounds.kt`):
   the glow with iOS's drifting mesh over it, the blob physics ported constant for constant. The
@@ -298,16 +297,31 @@ maintainer confirms how interactions *feel* on a device themselves.
    - Sign-in: PKCE in a Custom Tab with no AppAuth dependency (`app/.../lichess/`). The token is
      encrypted with a Keystore key in `noBackupFilesDir` and never written to the database (the
      `account` token columns stay `NULL`).
-   - Syncs run on every `MainActivity.onStart`, at most every two minutes.
-   - Home has the offer banner and confirm sheet and the milestones card; Profile has the
-     connect, ratings and disconnect card.
+   - Syncs run on every `MainActivity.onStart`, never two at once: activity at most every five
+     minutes (a clock moved back allowed, iOS `shouldSync`), ratings and studies every two.
+   - A detected batch merges into a pending one of the same account, kind and game category
+     anchored on the same local day (the store calendar's zone; Streak by its `lastItemAt`), so a
+     sitting spread over several syncs is one offer. Accepting re-reads the stored batch: what a
+     merge added while the popup was open is logged too.
+   - Home shows one banner: the offer in detail (dated when not today), or "N Lichess sessions
+     detected" with Review, a list sheet (check one, dismiss one, Add all with each one's own
+     time). Its X declines everything it stands for.
+   - Automatic import (iOS 2026-12-13), off by default, from Profile's settings or either sheet:
+     after each activity sync every pending offer but Streak's is logged with its own time, and
+     Home shows "N Lichess sessions added" with Undo for 8 s (a Snackbar). The setting outlives a
+     disconnect and "Delete all data", like iOS's. The debug menu seeds sample offers.
+   - Home has the milestones card; Profile has the connect, ratings and disconnect card, whose
+     copy says games and puzzles are tracked from now on (syncs never backfill).
    - Pinned by `LichessSyncTest`, `LichessBatchTest`, `MilestoneTest` and
      `LichessStreakDetectionTest` (core), plus `LichessProfileTest` and `LichessHomeTest`
      (instrumented).
 
-   Profile's chart is iOS's `EloHistoryChart` (`feature/profile/RatingChart.kt`): hours as bars,
-   planned hours dashed, the rating in gold in its own band with its latest value on the axis,
-   leading empty weeks trimmed, a staged reveal; a rating-only line when nothing was ever logged
+   Profile's chart is iOS's `EloHistoryChart` (`feature/profile/RatingChart.kt`), restyled after
+   onboarding's chart (iOS 2026-12-15): Rating and Time this week as headline numbers that count
+   up (the rating through at least 100 points, `ProgressChart` in core), thin hour bars, the rating
+   in gold in its own band over a fading shade with one dot on the latest value, dashed grid
+   lines, at most five dates, leading empty weeks trimmed, one left-to-right wipe played once
+   (not on a later visit or another rating chip); a rating-only line when nothing was ever logged
    or planned, and a note when there's nothing at all. Profile also shows the daily grid when its
    window has any training.
 
@@ -325,7 +339,9 @@ maintainer confirms how interactions *feel* on a device themselves.
    change (they run in-process, so they read the database directly, no App Group snapshot):
    - `WeekWidget`, responsive: small is iOS's Weekly Progress ring, medium its Progress Report
      (what's left), large the full goal list with the continue line.
-   - `DailyActivityWidget`, iOS's weeks-by-days grid, drawn as one bitmap.
+   - `DailyActivityWidget`, the last 36 days in 4 rows of 9 like Profile's grid, outlined cells,
+     drawn as one bitmap; "No training yet" until any of them has time. Any tracked second colors a
+     day, in every grid (`DailyTrainingIntensity.ofSeconds`, iOS 2026-12-14).
    - `StatWidget`, one chosen stat (iOS's Training Stat) over a chess piece converted from iOS's
      SVGs, picked in `StatWidgetConfigActivity`. Launchers reopen it only on Android 12+; before
      that, an unset widget's tap opens the chooser, and a set one is changed by re-adding it.
@@ -345,6 +361,9 @@ maintainer confirms how interactions *feel* on a device themselves.
      (`SuggestPlanTest`). The free-text note followed (iOS `FocusNoteInterpreter`, its
      instructions word for word, `FocusNoteInterpreterTest`), read by Gemini Nano and offered only
      where the coach may run, so debug builds on Nano phones for now.
+     Strategy and Visualization (iOS 2026-12-15, ids 9 and A, timed only) are pickable but never
+     offered as focus areas here or read from the note: `ActivityType.suggestableFocusCodes` keeps
+     iOS's six, apart from `pickableCodes` (`ActivityCategoriesTest`).
    - **Translations, built 2026-11-12.** pt-PT, es, pt-BR, nl, it, de and fr, generated by
      `tools/l10n/` (see its README). 231 strings reuse the iOS catalog; the other ~160 were drafted
      against the iOS glossaries. All of it awaits native review, as on iOS. `locales_config`

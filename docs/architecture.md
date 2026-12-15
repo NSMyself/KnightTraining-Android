@@ -195,7 +195,7 @@ haptic type themselves. Sounds play on the sonification stream, so silent mode m
 
 `designsystem/Palette.kt` holds iOS's light and dark palette (navy, royal blue, cyan, cream),
 and `designsystem/Theme.kt` fills a Material 3 scheme from it for each mode; the app follows the
-system setting. `designsystem/Backgrounds.kt` has the brand glow (onboarding, the timer, the book
+system setting. `designsystem/Backgrounds.kt` has the brand glow (the timer, the book
 shelf) and the timer's mesh, both in the app icon's colors. Tabs sit on the flat background.
 `ui/Motion.kt` has the shared motion pieces: animated progress bars, rolling values, and the
 greeting reveal.
