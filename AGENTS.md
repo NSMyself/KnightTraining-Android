@@ -120,11 +120,19 @@ filled buttons are a lighter blue with navy text, Material's own convention, whe
   opened from the Last week card on Plan This Week (`LastWeekTile`, shared with Home; shown there
   only when last week's review named an obstacle, intent or focus, like iOS's `LastWeekContext`)
   and from the weekly review's card.
-- **Onboarding** (`feature/onboarding/`) follows iOS's: four pages on the glow with iOS's artwork
-  (WebP in `drawable-nodpi`; the target page uses a Material icon for iOS's SF Symbol), title,
-  subtitle and detail, the first page's text staged in once. "Let's go" grows a white circle into
-  the Lao Tzu quote; Skip crossfades to it. A Next button stays alongside swiping, so the pager
-  never relies on a gesture alone, which is why iOS's "Swipe to continue" hint isn't ported.
+- **Onboarding** (`feature/onboarding/`) follows iOS's 2026-12 redesign: a knight splash, then
+  welcome, plan, Lichess, resources and "Plan your first week now", in a `HorizontalPager` where
+  every page carries its own header, footer and background, so a tapped button slides like a
+  swipe. The knight page is pinned dark and hides the status bar while it shows (the others
+  follow the system); its tile field is iOS's `OnboardingKnightField` maths on a `Canvas`, at
+  most 24 fps, paused off the page, and its knight's navy halo and shadows are baked into
+  `onboarding_knight.webp`, since Compose shadows don't follow an image's outline. Skip (plan
+  page only) jumps to resources, past Lichess; Connect runs Profile's Custom Tab sign-in and moves
+  on once the token is stored. The illustrations (`OnboardingExamples.kt`) are live views with
+  made-up data: the first week is Home's own `GoalRow`, the rating chart draws itself each time
+  its page shows. "Remove animations" rests the tiles and shows the chart complete. The last
+  page's "Create a Training Plan" opens the builder over Home, committing this week; "Not now"
+  lands on Home. Back steps to the previous page. Pinned by `OnboardingTest`.
 - **Home's plan header** (iOS `TodayTasksHeader`): the week's tracked time at the trailing edge,
   "Well done!" once every counting goal is done, and a menu with Edit plan and Share my week.
   Committing a week (Plan this week, or a new plan from Home) queues a one-time "Want a nudge?"

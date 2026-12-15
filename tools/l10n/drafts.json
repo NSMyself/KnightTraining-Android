@@ -2282,5 +2282,23 @@
   "it": "Aggiungi tutto allo storico degli allenamenti",
   "de": "Alle zum Trainingsverlauf hinzufügen",
   "fr": "Tout ajouter à l'historique d'entraînement"
+ },
+ "onboarding_lichess_title": {
+  "pt-PT": "Ligar ao Lichess",
+  "es": "Conectar Lichess",
+  "pt-BR": "Conectar ao Lichess",
+  "nl": "Lichess koppelen",
+  "it": "Collega Lichess",
+  "de": "Lichess verbinden",
+  "fr": "Connecter Lichess"
+ },
+ "onboarding_up_next": {
+  "pt-PT": "A seguir",
+  "es": "El siguiente",
+  "pt-BR": "O próximo",
+  "nl": "Hierna",
+  "it": "Il prossimo",
+  "de": "Als Nächstes",
+  "fr": "Ensuite"
  }
 }

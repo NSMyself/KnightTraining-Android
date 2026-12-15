@@ -215,21 +215,33 @@
     <string name="delete_plan_title">Delete this plan?</string>
     <string name="delete_plan_body">You won\'t be able to pick it for future weeks. Weeks you already trained with it stay in your history.</string>
 
-    <!-- Onboarding -->
-    <string name="onboarding_brand_subtitle">Chess training that fits your week</string>
-    <string name="onboarding_plan_title">Build your weekly plan</string>
-    <string name="onboarding_plan_body">Puzzles, games, or the book you\'re working through</string>
-    <string name="onboarding_commit_title">Decide once, not every day</string>
-    <string name="onboarding_commit_body">Your week\'s plan is set the moment you commit to it</string>
-    <string name="onboarding_floor_title">Hit your target, then keep going</string>
-    <string name="onboarding_floor_body">A weekly target, not a daily grind</string>
-    <string name="onboarding_brand_detail">One training session at a time</string>
-    <string name="onboarding_plan_detail">Set a weekly target around what moves your training forward</string>
-    <string name="onboarding_commit_detail">No renegotiating with yourself three days in. Just follow the plan you already set.</string>
-    <string name="onboarding_floor_detail">Meet your minimum whenever it fits your week. Going further is a bonus, never a requirement.</string>
-    <string name="onboarding_quote">The journey of a thousand miles begins with a single step.</string>
-    <string name="onboarding_quote_author" translatable="false">Lao Tzu</string>
-    <string name="lets_go">Let\'s go</string>
+    <!-- Onboarding (iOS OnboardingScreen) -->
+    <string name="onboarding_welcome_title">Your chess study planner and organizer</string>
+    <string name="onboarding_welcome_detail">Plan your week, track your hours, and keep your training in one place.</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_plan_title">Commit to a plan for the week</string>
+    <string name="onboarding_plan_detail">Structured study is how you get better at chess. Plan what to work on each week, then stick to it.</string>
+    <!-- A heading above the Connect Lichess button, not a sign-in action (iOS onboarding.lichess.title). -->
+    <string name="onboarding_lichess_title">Connect Lichess</string>
+    <string name="onboarding_lichess_detail">From now on, Knight Training notices the games and puzzles you finish there, so logging them takes one tap. It also tracks your rating and training hours.</string>
+    <string name="onboarding_connect_lichess">Connect Lichess</string>
+    <string name="onboarding_lichess_error_title">Couldn\'t Connect to Lichess</string>
+    <string name="onboarding_lichess_error_body">Check your internet connection and try again.</string>
+    <string name="onboarding_resources_title">Your books, courses and videos in one place</string>
+    <string name="onboarding_resources_detail">Add your whole chess library, even entire YouTube playlists. Line up what to study next and track your progress through each one.</string>
+    <string name="onboarding_first_plan_title">Plan your first week now</string>
+    <string name="onboarding_first_plan_detail">Pick what to train and commit to it.</string>
+    <string name="onboarding_create_plan">Create a Training Plan</string>
+    <string name="onboarding_page_of">Page %1$d of %2$d</string>
+    <string name="onboarding_this_weeks_plan">This week\'s plan</string>
+    <string name="onboarding_your_activity">Your Activity</string>
+    <string name="onboarding_your_library">Your library</string>
+    <string name="onboarding_studying_now">Studying now</string>
+    <!-- A tag on one library item: what the user studies after the current one (iOS onboarding.library.upNext). -->
+    <string name="onboarding_up_next">Up next</string>
+    <string name="onboarding_rook_endgames">Rook endgames, part 3</string>
+    <string name="onboarding_rapid_rating">Rapid rating</string>
+    <string name="onboarding_goal_amount" translatable="false">%1$s / %2$s</string>
     <string name="next">Next</string>
 
     <!-- Add more (mid-week stretch) -->
