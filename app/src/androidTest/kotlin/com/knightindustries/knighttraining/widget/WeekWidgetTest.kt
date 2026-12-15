@@ -164,6 +164,37 @@ class WeekWidgetTest {
         save("95_widget_ring", WidgetStyle.ring(198, 30f, 0.6f, DarkPalette))
         val today = java.time.LocalDate.of(2026, 11, 19)
         val days = (0L until 60L).associate { today.minusDays(it) to listOf(0, 900, 4200, 12000, 0, 300)[(it % 6).toInt()] }
-        save("96_widget_grid", WidgetStyle.grid(900, 360, 9f, today.minusDays(4), today, days, DarkPalette))
+        save("96_widget_grid", WidgetStyle.grid(900, 400, 18f, 1.5f, today, days, DarkPalette))
+        save("96_widget_grid_light", WidgetStyle.grid(900, 400, 18f, 1.5f, today, days, com.knightindustries.knighttraining.designsystem.LightPalette))
+    }
+
+    // MARK: - Daily Activity (iOS b83d8b5, 4b703fc)
+
+    private fun renderDaily(surface: WeeklySurface, check: androidx.glance.appwidget.testing.unit.GlanceAppWidgetUnitTest.() -> Unit) =
+        runGlanceAppWidgetUnitTest {
+            setContext(context)
+            setAppWidgetSize(DpSize(329.dp, 155.dp))
+            provideComposable { DailyActivityContent(context, surface, DpSize(329.dp, 155.dp)) }
+            check()
+        }
+
+    @Test
+    fun dailyActivityWithNoTimeShowsItsEmptyState() {
+        val surface = runBlocking { store.weeklySurface() }
+        renderDaily(surface) {
+            onNode(hasText("No training yet")).assertExists()
+            onNode(hasText("Days you train will fill in here.")).assertExists()
+        }
+    }
+
+    /** "No training yet" must never show to someone who has trained, however briefly. */
+    @Test
+    fun dailyActivityWithThirtySecondsShowsTheGrid() {
+        val today = com.knightindustries.knighttraining.core.model.WeekCalendar.system().localDate(java.time.Instant.now())
+        val surface = runBlocking { store.weeklySurface() }.copy(recentDailyDurationSeconds = mapOf(today.minusDays(35) to 30))
+        renderDaily(surface) {
+            onNode(hasText("No training yet")).assertDoesNotExist()
+        }
+        assertEquals(false, WidgetStyle.hasActivity(today, mapOf(today.minusDays(36) to 600)))
     }
 }

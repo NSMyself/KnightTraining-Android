@@ -145,7 +145,7 @@ private fun Hero(value: String, label: String) {
 @Composable
 private fun Ranked(value: String, label: String, piece: Int) {
     Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
-        Image(ImageProvider(piece), contentDescription = null, colorFilter = ColorFilter.tint(ColorProvider(WidgetStyle.silhouette)), modifier = GlanceModifier.size(96.dp))
+        Image(ImageProvider(piece), contentDescription = null, colorFilter = ColorFilter.tint(WidgetStyle.silhouette), modifier = GlanceModifier.size(96.dp))
         Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) { Hero(value, label) }
     }
 }

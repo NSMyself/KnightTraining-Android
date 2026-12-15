@@ -11,6 +11,8 @@
     <string name="activity_openings">Openingen</string>
     <string name="activity_endgames">Eindspelen</string>
     <string name="activity_coaching">Lessen</string>
+    <string name="activity_strategy">Strategie</string>
+    <string name="activity_visualization">Visualisatie</string>
     <string name="activity_general">Algemeen</string>
     <string name="general_practice">Algemene training</string>
     <plurals name="target_puzzles">
@@ -557,6 +559,8 @@
     <string name="widget_stat_name">Trainingsstatistiek</string>
     <string name="widget_stat_description">Kies één statistiek om in de gaten te houden: rating, sessies of getrainde tijd deze week, reeks, of totaal aantal uren.</string>
     <string name="widget_no_training">Geen training geregistreerd deze week</string>
+    <string name="widget_daily_empty_title">Nog geen training</string>
+    <string name="widget_daily_empty_body">De dagen waarop je traint, verschijnen hier.</string>
     <string name="widget_this_week">Deze week</string>
     <string name="goals_fraction">%1$d/%2$d doelen</string>
     <string name="stat_choose_hint">Houd ingedrukt om een statistiek te kiezen</string>

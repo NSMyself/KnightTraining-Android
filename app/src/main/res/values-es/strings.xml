@@ -11,6 +11,8 @@
     <string name="activity_openings">Aperturas</string>
     <string name="activity_endgames">Finales</string>
     <string name="activity_coaching">Clases</string>
+    <string name="activity_strategy">Estrategia</string>
+    <string name="activity_visualization">Visualización</string>
     <string name="activity_general">General</string>
     <string name="general_practice">Práctica general</string>
     <plurals name="target_puzzles">
@@ -572,6 +574,8 @@
     <string name="widget_stat_name">Estadística de entrenamiento</string>
     <string name="widget_stat_description">Elige una estadística para seguir de cerca: clasificación, sesiones o tiempo entrenado esta semana, racha, u horas totales.</string>
     <string name="widget_no_training">Sin entrenamientos esta semana</string>
+    <string name="widget_daily_empty_title">Aún sin entrenamientos</string>
+    <string name="widget_daily_empty_body">Los días que entrenes aparecerán aquí.</string>
     <string name="widget_this_week">Esta semana</string>
     <string name="goals_fraction">%1$d/%2$d objetivos</string>
     <string name="stat_choose_hint">Mantén pulsado para elegir una estadística</string>

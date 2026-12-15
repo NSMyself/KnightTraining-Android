@@ -9,6 +9,8 @@ import android.graphics.RectF
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.glance.appwidget.updateAll
+import androidx.glance.color.ColorProvider
+import androidx.glance.unit.ColorProvider
 import androidx.glance.material3.ColorProviders
 import com.knightindustries.knighttraining.core.model.DailyTrainingIntensity
 import com.knightindustries.knighttraining.designsystem.DarkPalette
@@ -30,11 +32,11 @@ internal object WidgetStyle {
     fun palette(context: Context): PaletteColors =
         if (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) DarkPalette else LightPalette
 
-    /** Behind a goal row on the medium widget: a white overlay iOS left out of the palette move. */
-    val rowBackground = Color.White.copy(alpha = 0.08f)
+    /** Behind a goal row on the medium widget: the text color at 8% (iOS `.primary`), per mode. */
+    val rowBackground: ColorProvider = ColorProvider(day = Color.Black.copy(alpha = 0.08f), night = Color.White.copy(alpha = 0.08f))
 
-    /** The stat widget's piece, a faint silhouette (a white overlay, like iOS's). */
-    val silhouette = Color.White.copy(alpha = 0.08f)
+    /** The stat widget's piece, a faint silhouette in the text color at 8%, like iOS's. */
+    val silhouette: ColorProvider = rowBackground
 
     /**
      * The goals ring as a bitmap: Glance's own circular indicator is indeterminate only, and a
@@ -66,8 +68,8 @@ internal object WidgetStyle {
     }
 
     /** The heatmap step for a day (iOS `DailyTrainingIntensity.color`), the same as the app's grid. */
-    fun intensityColor(minutes: Int, palette: PaletteColors): Color = palette.heatmap[
-        when (DailyTrainingIntensity.of(minutes)) {
+    fun intensityColor(seconds: Int, palette: PaletteColors): Color = palette.heatmap[
+        when (DailyTrainingIntensity.ofSeconds(seconds)) {
             null -> 0
             DailyTrainingIntensity.LIGHT -> 2
             DailyTrainingIntensity.MODERATE -> 4
@@ -75,28 +77,43 @@ internal object WidgetStyle {
         },
     ]
 
+    /** The daily widget's window: the last 36 days, 4 rows of 9, like Profile's grid. */
+    const val GRID_ROWS = 4
+    const val GRID_COLUMNS = 9
+    const val GRID_DAYS = GRID_ROWS * GRID_COLUMNS
+
+    /** Whether any of the grid's days has tracked time; if none, the widget shows its empty state. */
+    fun hasActivity(today: LocalDate, dailySeconds: Map<LocalDate, Int>): Boolean =
+        (0 until GRID_DAYS).any { (dailySeconds[today.minusDays(it.toLong())] ?: 0) > 0 }
+
     /**
-     * The daily grid as a bitmap (iOS `DailyActivityWidget`): weeks as columns, oldest left, days as
-     * rows from the first weekday, as many weeks as fit the width (up to 16). A RemoteViews layout
-     * of 100-odd boxes would be far heavier than one image.
+     * The daily grid as a bitmap (iOS `DailyActivityWidget`): the last 36 days in reading order,
+     * top-left 35 days ago, bottom-right today, square cells centered in the space, each with a
+     * hairline outline so empty days stay legible. One image is far lighter than 36 Glance boxes.
      */
-    fun grid(widthPx: Int, heightPx: Int, spacingPx: Float, currentWeekStart: LocalDate, today: LocalDate, dailySeconds: Map<LocalDate, Int>, palette: PaletteColors): Bitmap {
+    fun grid(widthPx: Int, heightPx: Int, spacingPx: Float, outlinePx: Float, today: LocalDate, dailySeconds: Map<LocalDate, Int>, palette: PaletteColors): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx.coerceAtLeast(1), heightPx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val cell = maxOf(2f, (heightPx - spacingPx * 6) / 7)
-        val weeks = ((widthPx + spacingPx) / (cell + spacingPx)).toInt().coerceIn(1, 16)
-        val columnGap = if (weeks > 1) (widthPx - weeks * cell) / (weeks - 1) else 0f
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val cell = maxOf(2f, minOf((widthPx - spacingPx * (GRID_COLUMNS - 1)) / GRID_COLUMNS, (heightPx - spacingPx * (GRID_ROWS - 1)) / GRID_ROWS))
+        val left0 = (widthPx - (cell * GRID_COLUMNS + spacingPx * (GRID_COLUMNS - 1))) / 2
+        val top0 = (heightPx - (cell * GRID_ROWS + spacingPx * (GRID_ROWS - 1))) / 2
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = outlinePx
+            color = palette.textPrimary.copy(alpha = 0.1f).toArgb()
+        }
         val radius = maxOf(1f, cell * 0.15f)
-        for (week in 0 until weeks) {
-            val weekStart = currentWeekStart.minusWeeks((weeks - 1 - week).toLong())
-            for (day in 0 until 7) {
-                val date = weekStart.plusDays(day.toLong())
-                val minutes = if (date.isAfter(today)) 0 else (dailySeconds[date] ?: 0) / 60
-                paint.color = intensityColor(minutes, palette).toArgb()
-                val left = week * (cell + columnGap)
-                val top = day * (cell + spacingPx)
-                canvas.drawRoundRect(left, top, left + cell, top + cell, radius, radius, paint)
+        val inset = outlinePx / 2
+        for (row in 0 until GRID_ROWS) {
+            for (column in 0 until GRID_COLUMNS) {
+                val daysAgo = GRID_DAYS - 1 - (row * GRID_COLUMNS + column)
+                val seconds = dailySeconds[today.minusDays(daysAgo.toLong())] ?: 0
+                val left = left0 + column * (cell + spacingPx)
+                val top = top0 + row * (cell + spacingPx)
+                fill.color = intensityColor(seconds, palette).toArgb()
+                canvas.drawRoundRect(left, top, left + cell, top + cell, radius, radius, fill)
+                canvas.drawRoundRect(left + inset, top + inset, left + cell - inset, top + cell - inset, radius, radius, outline)
             }
         }
         return bitmap

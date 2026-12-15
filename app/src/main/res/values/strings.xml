@@ -15,6 +15,8 @@
     <string name="activity_openings">Openings</string>
     <string name="activity_endgames">Endgames</string>
     <string name="activity_coaching">Coaching</string>
+    <string name="activity_strategy">Strategy</string>
+    <string name="activity_visualization">Visualization</string>
     <string name="activity_general">General</string>
     <string name="general_practice">General practice</string>
 
@@ -619,6 +621,8 @@
     <string name="widget_stat_name">Training stat</string>
     <string name="widget_stat_description">Pick one stat to keep an eye on: ELO, sessions or time trained this week, streak, or lifetime hours.</string>
     <string name="widget_no_training">No training logged this week</string>
+    <string name="widget_daily_empty_title">No training yet</string>
+    <string name="widget_daily_empty_body">Days you train will fill in here.</string>
     <string name="widget_this_week">This week</string>
     <string name="goals_fraction">%1$d/%2$d goals</string>
     <string name="stat_choose_hint">Long-press to choose a stat</string>

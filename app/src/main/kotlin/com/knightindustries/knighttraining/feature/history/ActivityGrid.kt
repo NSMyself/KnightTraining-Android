@@ -95,7 +95,7 @@ fun ActivityGrid(dailySeconds: Map<LocalDate, Int>, today: LocalDate) {
     fun dateAt(index: Int): LocalDate = today.minusDays((GRID_DAYS - 1 - index).toLong())
     val labels = (0 until GRID_DAYS).map { index ->
         val seconds = dailySeconds[dateAt(index)] ?: 0
-        if (seconds >= 60) durationText(seconds) else noTraining
+        if (seconds > 0) durationText(seconds) else noTraining
     }
     fun spoken(index: Int): String = dateFormat.format(dateAt(index)) + " " + labels[index]
 
@@ -136,9 +136,8 @@ fun ActivityGrid(dailySeconds: Map<LocalDate, Int>, today: LocalDate) {
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
                     for (column in 0 until GRID_COLUMNS) {
                         val index = row * GRID_COLUMNS + column
-                        val minutes = (dailySeconds[dateAt(index)] ?: 0) / 60
                         GridCell(
-                            DailyTrainingIntensity.of(minutes).color(Palette.current),
+                            DailyTrainingIntensity.ofSeconds(dailySeconds[dateAt(index)] ?: 0).color(Palette.current),
                             isSelected = index == selected,
                             delayMillis = column * 70L,
                             description = spoken(index),

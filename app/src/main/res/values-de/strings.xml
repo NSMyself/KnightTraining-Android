@@ -11,6 +11,8 @@
     <string name="activity_openings">Eröffnungen</string>
     <string name="activity_endgames">Endspiele</string>
     <string name="activity_coaching">Unterricht</string>
+    <string name="activity_strategy">Strategie</string>
+    <string name="activity_visualization">Visualisierung</string>
     <string name="activity_general">Allgemein</string>
     <string name="general_practice">Allgemeines Training</string>
     <plurals name="target_puzzles">
@@ -557,6 +559,8 @@
     <string name="widget_stat_name">Trainingsstatistik</string>
     <string name="widget_stat_description">Wähle eine Statistik, die du im Blick behalten willst: Elo, Einheiten oder Trainingszeit dieser Woche, Serie oder Gesamtstunden.</string>
     <string name="widget_no_training">Diese Woche kein Training erfasst</string>
+    <string name="widget_daily_empty_title">Noch kein Training</string>
+    <string name="widget_daily_empty_body">Die Tage, an denen du trainierst, erscheinen hier.</string>
     <string name="widget_this_week">Diese Woche</string>
     <string name="goals_fraction">%1$d/%2$d Ziele</string>
     <string name="stat_choose_hint">Lange drücken, um eine Statistik zu wählen</string>

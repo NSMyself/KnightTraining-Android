@@ -1,6 +1,7 @@
 package com.knightindustries.knighttraining.core.store
 
 import com.knightindustries.knighttraining.core.model.Activity
+import com.knightindustries.knighttraining.core.model.DailyTrainingIntensity
 import com.knightindustries.knighttraining.core.model.TargetType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -157,13 +158,19 @@ class TrainingHistoryTest : StoreTest() {
     }
 
     @Test
-    fun intensityThresholdsFollowIOS() {
-        val of = com.knightindustries.knighttraining.core.model.DailyTrainingIntensity.Companion::of
-        assertNull(of(9))
-        assertEquals(com.knightindustries.knighttraining.core.model.DailyTrainingIntensity.LIGHT, of(10))
-        assertEquals(com.knightindustries.knighttraining.core.model.DailyTrainingIntensity.LIGHT, of(60))
-        assertEquals(com.knightindustries.knighttraining.core.model.DailyTrainingIntensity.MODERATE, of(61))
-        assertEquals(com.knightindustries.knighttraining.core.model.DailyTrainingIntensity.MODERATE, of(180))
-        assertEquals(com.knightindustries.knighttraining.core.model.DailyTrainingIntensity.INTENSE, of(181))
+    fun noTimeIsNoIntensity() {
+        assertNull(DailyTrainingIntensity.ofSeconds(0))
+    }
+
+    /** iOS `DailyTrainingIntensityTests`: a 30-second session still colors its day. */
+    @Test
+    fun anyTrackedTimeColorsTheDay() {
+        assertEquals(DailyTrainingIntensity.LIGHT, DailyTrainingIntensity.ofSeconds(30))
+        assertEquals(DailyTrainingIntensity.LIGHT, DailyTrainingIntensity.ofSeconds(5 * 60))
+        assertEquals(DailyTrainingIntensity.LIGHT, DailyTrainingIntensity.ofMinutes(60))
+        assertEquals(DailyTrainingIntensity.LIGHT, DailyTrainingIntensity.ofSeconds(61 * 60 - 1))
+        assertEquals(DailyTrainingIntensity.MODERATE, DailyTrainingIntensity.ofMinutes(61))
+        assertEquals(DailyTrainingIntensity.MODERATE, DailyTrainingIntensity.ofMinutes(180))
+        assertEquals(DailyTrainingIntensity.INTENSE, DailyTrainingIntensity.ofMinutes(181))
     }
 }

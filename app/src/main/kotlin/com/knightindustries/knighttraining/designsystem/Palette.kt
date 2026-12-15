@@ -79,7 +79,7 @@ val LightPalette = PaletteColors(
     rating = Color(0xFF9A6700),
     error = Color(0xFFC93A3A),
     heatmap = listOf(
-        Color(0xFFF2F6FF), Color(0xFFE6F0FC), Color(0xFFB3D1F7), Color(0xFF80B1F3), Color(0xFF3481E9), Color(0xFF007F8A),
+        Color(0xFFF1EBDC), Color(0xFFE6F0FC), Color(0xFFB3D1F7), Color(0xFF80B1F3), Color(0xFF3481E9), Color(0xFF007F8A),
     ),
     isDark = false,
 )
