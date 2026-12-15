@@ -22,6 +22,9 @@ private fun ResourceCompletionEntity.toDomain() = ResourceCompletion(id, resourc
 
 suspend fun TrainingStore.allResources(): List<Resource> = db.libraryDao().allResources().map { it.toDomain() }
 
+/** Every resource of one kind (iOS `resources(kindCode:)`): the add screens' duplicate checks. */
+suspend fun TrainingStore.resources(kindCode: String): List<Resource> = allResources().filter { it.kind.code == kindCode }
+
 /**
  * The library, live: a background writer (the Lichess studies sync, a share import) reaches a
  * library screen that's already open.
