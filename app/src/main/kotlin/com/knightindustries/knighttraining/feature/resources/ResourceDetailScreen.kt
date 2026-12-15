@@ -272,9 +272,9 @@ private fun Stars(rating: Int, onRate: ((Int) -> Unit)? = null) {
         (1..5).forEach { star ->
             val icon = if (star <= rating) Icons.Rounded.Star else Icons.Rounded.StarBorder
             if (onRate == null) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                Icon(icon, contentDescription = null, tint = Palette.rating)
             } else {
-                IconButton(onClick = { onRate(star) }) { Icon(icon, contentDescription = "$star", tint = MaterialTheme.colorScheme.tertiary) }
+                IconButton(onClick = { onRate(star) }) { Icon(icon, contentDescription = "$star", tint = Palette.rating) }
             }
         }
     }

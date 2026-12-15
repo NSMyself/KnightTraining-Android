@@ -226,7 +226,7 @@ private fun TimerContent(session: PracticeSession, viewModel: SessionViewModel, 
     }
 
     if (attaching) {
-        ResourcePickerSheet(onSelect = { viewModel.setResource(it?.id); attaching = false }, onDismiss = { attaching = false })
+        ResourcePickerSheet(selectedId = session.resourceId, onSelect = { viewModel.setResource(it?.id); attaching = false }, onDismiss = { attaching = false })
     }
 
     if (changing) {

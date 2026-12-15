@@ -40,8 +40,14 @@ import com.knightindustries.knighttraining.core.store.previousWeeklyPlan
 import com.knightindustries.knighttraining.feature.review.WeeklyReviewScreen
 import com.knightindustries.knighttraining.feature.review.WeeklyReviewViewModel
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.knightindustries.knighttraining.feature.resources.AddResourceSheet
-import com.knightindustries.knighttraining.feature.resources.AddResourceViewModel
+import com.knightindustries.knighttraining.feature.resources.AddFormScreen
+import com.knightindustries.knighttraining.feature.resources.AddFormViewModel
+import com.knightindustries.knighttraining.feature.resources.AddStudyScreen
+import com.knightindustries.knighttraining.feature.resources.AddStudyViewModel
+import com.knightindustries.knighttraining.feature.resources.AddVideoScreen
+import com.knightindustries.knighttraining.feature.resources.AddVideoViewModel
+import com.knightindustries.knighttraining.core.model.Resource
+import com.knightindustries.knighttraining.core.model.ResourceKind
 import com.knightindustries.knighttraining.feature.resources.ResourceDetailScreen
 import com.knightindustries.knighttraining.feature.resources.ResourceDetailViewModel
 import com.knightindustries.knighttraining.feature.resources.ResourcesScreen
@@ -252,17 +258,27 @@ private fun MainContent(pendingAction: String?, onActionHandled: () -> Unit) {
                 }
                 entry<ResourcesRoute>(metadata = TabRootMetadata) {
                     TabRoot(ResourcesRoute) {
-                        var adding by rememberSaveable { mutableStateOf(false) }
-                        // Each opening of the sheet starts blank: a fresh ViewModel per opening.
-                        var addCount by rememberSaveable { mutableStateOf(0) }
                         ResourcesScreen(
                             viewModel = appViewModel { ResourcesViewModel(it) },
                             onOpen = { backStack.add(ResourceDetailRoute(it.toString())) },
-                            onAdd = { addCount++; adding = true },
+                            onAdd = { backStack.add(AddResourceRoute(it)) },
                             contentPadding = padding,
                             onSeeAll = { backStack.add(ResourceKindRoute(it)) },
                         )
-                        if (adding) AddResourceSheet(appViewModel(key = "add-resource-$addCount") { AddResourceViewModel(it) }) { adding = false }
+                    }
+                }
+                // Each Add screen is its own entry, so each opening starts blank (its ViewModel goes with it).
+                entry<AddResourceRoute> { route ->
+                    val close = { backStack.close(route) }
+                    // "View in Library": the Add screen gives way to the library's own copy.
+                    val openExisting = { resource: Resource ->
+                        val index = backStack.lastIndexOf(route)
+                        if (index > 0) backStack[index] = ResourceDetailRoute(resource.id.toString())
+                    }
+                    when (route.kindCode) {
+                        ResourceKind.VIDEO -> AddVideoScreen(appViewModel { AddVideoViewModel(it) }, onClose = close, onOpenExisting = openExisting)
+                        ResourceKind.LICHESS_STUDY -> AddStudyScreen(appViewModel { AddStudyViewModel(it) }, onClose = close, onOpenExisting = openExisting)
+                        else -> AddFormScreen(appViewModel { AddFormViewModel(it, route.kindCode) }, onClose = close)
                     }
                 }
                 entry<ResourceKindRoute> { route ->

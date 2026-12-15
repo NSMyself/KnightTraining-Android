@@ -22,16 +22,18 @@ import coil3.request.allowHardware
 import com.knightindustries.knighttraining.core.model.Resource
 import com.knightindustries.knighttraining.core.model.ResourceKind
 import com.knightindustries.knighttraining.ui.kindIcon
-import java.io.File
-import java.util.UUID
 
 /**
  * A resource's cover: books and courses portrait, everything else landscape, the kind's icon
  * while loading or when there's no image.
  */
 @Composable
-fun ResourceCover(resource: Resource, modifier: Modifier = Modifier) {
-    val portrait = resource.kind.code == ResourceKind.BOOK || resource.kind.code == ResourceKind.COURSE
+fun ResourceCover(resource: Resource, modifier: Modifier = Modifier) = CoverThumbnail(resource.imageUrl, resource.kind.code, modifier)
+
+/** A cover by its URL and kind: what the Add forms and pickers show before there's a resource. */
+@Composable
+fun CoverThumbnail(imageUrl: String?, kindCode: String, modifier: Modifier = Modifier) {
+    val portrait = kindCode == ResourceKind.BOOK || kindCode == ResourceKind.COURSE
     Box(
         modifier
             .aspectRatio(if (portrait) 2f / 3f else 16f / 9f)
@@ -40,13 +42,13 @@ fun ResourceCover(resource: Resource, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         val placeholder: @Composable () -> Unit = {
-            Icon(kindIcon(resource.kind.code), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
+            Icon(kindIcon(kindCode), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
         }
-        if (resource.imageUrl == null) {
+        if (imageUrl == null) {
             placeholder()
         } else {
             SubcomposeAsyncImage(
-                model = resource.imageUrl,
+                model = imageUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 loading = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { placeholder() } },
@@ -64,17 +66,6 @@ fun ResourceCover(resource: Resource, modifier: Modifier = Modifier) {
 fun openLink(context: Context, url: String) {
     runCatching { CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, Uri.parse(url)) }
 }
-
-/**
- * Copies a photo the user picked into app storage and returns its `file://` URI: the picker's own
- * URI only grants access for this session.
- */
-fun saveCoverPhoto(context: Context, picked: Uri): String? = runCatching {
-    val dir = File(context.filesDir, "covers").apply { mkdirs() }
-    val file = File(dir, "${UUID.randomUUID()}.jpg")
-    context.contentResolver.openInputStream(picked)?.use { input -> file.outputStream().use { input.copyTo(it) } } ?: return null
-    Uri.fromFile(file).toString()
-}.getOrNull()
 
 /**
  * A cover's accent (iOS `CoverAccent`): its average color, saturation lifted to at least 0.45 and

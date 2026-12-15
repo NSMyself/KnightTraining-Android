@@ -17,7 +17,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import com.knightindustries.knighttraining.core.session.PracticeSession
+import com.knightindustries.knighttraining.core.model.Resource
 import com.knightindustries.knighttraining.core.store.deleteAllUserData
+import com.knightindustries.knighttraining.core.store.saveResources
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -99,9 +101,13 @@ class TimerScreenTest {
         compose.onNodeWithText(text(R.string.mesh_dimmed)).assertDoesNotExist()
     }
 
-    /** Pause flips to Resume and back; attach opens the library; Change opens the switch sheet. */
+    /** Pause flips to Resume and back; attach opens Link a Resource and picks one; Change opens the switch sheet. */
     @Test
     fun theControlsPauseAttachAndChange() {
+        runBlocking {
+            val book = container.store.resourceKind("book")!!
+            container.store.saveResources(listOf(Resource(kind = book, title = "My System")))
+        }
         openSession(startedAgo(0))
         screenshot("82_timer_controls")
         compose.onNodeWithContentDescription(text(R.string.pause)).performClick()
@@ -111,9 +117,10 @@ class TimerScreenTest {
         compose.waitUntilAtLeastOneExists(hasContentDescription(text(R.string.pause)), 5_000)
 
         compose.onNodeWithContentDescription(text(R.string.link_resource)).performClick()
-        compose.waitUntilAtLeastOneExists(hasText(text(R.string.choose_resource)), 5_000)
-        compose.onNodeWithText(text(R.string.resource_none)).performClick()
-        compose.waitUntilDoesNotExist(hasText(text(R.string.choose_resource)), 5_000)
+        compose.waitUntilAtLeastOneExists(hasText(text(R.string.link_a_resource)), 5_000)
+        compose.waitUntilAtLeastOneExists(hasText("My System"), 5_000)
+        compose.onNodeWithText("My System").performClick()
+        compose.waitUntilDoesNotExist(hasText(text(R.string.link_a_resource)), 5_000)
 
         compose.onNodeWithText(text(R.string.change)).performClick()
         compose.waitUntilAtLeastOneExists(hasText(text(R.string.change_title)), 5_000)
