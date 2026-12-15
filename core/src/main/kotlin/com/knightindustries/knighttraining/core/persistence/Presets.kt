@@ -17,6 +17,10 @@ object Presets {
         ActivityTypeEntity(UUID.fromString("00000000-0000-0000-0000-000000000006"), "openings"),
         ActivityTypeEntity(UUID.fromString("00000000-0000-0000-0000-000000000007"), "endgames"),
         ActivityTypeEntity(UUID.fromString("00000000-0000-0000-0000-000000000008"), "coaching"),
+        // Added 2026-12-15. Id 9, never 4: 4 was iOS's retired "Studying" row. Existing installs
+        // gain both from the next launch's insert-if-missing seeding; no migration.
+        ActivityTypeEntity(UUID.fromString("00000000-0000-0000-0000-000000000009"), "strategy"),
+        ActivityTypeEntity(UUID.fromString("00000000-0000-0000-0000-00000000000a"), "visualization"),
         // Fallback for uncategorized activities; never offered as a pickable category.
         ActivityTypeEntity(UUID.fromString("00000000-0000-0000-0000-000000000005"), "general"),
     )

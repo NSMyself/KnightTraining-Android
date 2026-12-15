@@ -130,7 +130,7 @@ fun SuggestPlanSheet(
 
                 Label(stringResource(R.string.suggest_focus))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ActivityType.pickableCodes.forEach { code ->
+                    ActivityType.suggestableFocusCodes.forEach { code ->
                         FilterChip(
                             selected = code in focus,
                             onClick = { focus = if (code in focus) focus - code else focus + code },

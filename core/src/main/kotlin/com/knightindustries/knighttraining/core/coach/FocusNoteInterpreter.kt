@@ -28,7 +28,7 @@ class FocusNoteInterpreter(private val model: LanguageModel, private val log: (S
             val raw = model.respond(INSTRUCTIONS, "$prompt\n\n$SCHEMA")
             val reading = WeeklyTipCoach.parse(raw, Reading.serializer()) ?: throw WeeklyTipCoach.UnreadableResponse(raw)
             // Guided generation can only answer with the six areas; free text can say anything.
-            reading.focusAreas.map { it.trim().lowercase() }.filter { it in ActivityType.pickableCodes }.distinct().take(6)
+            reading.focusAreas.map { it.trim().lowercase() }.filter { it in ActivityType.suggestableFocusCodes }.distinct().take(6)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {

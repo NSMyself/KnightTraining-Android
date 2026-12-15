@@ -14,6 +14,8 @@ data class ActivityType(val id: UUID, val code: String) {
         const val OPENINGS = "openings"
         const val ENDGAMES = "endgames"
         const val COACHING = "coaching"
+        const val STRATEGY = "strategy"
+        const val VISUALIZATION = "visualization"
 
         /** Fallback for uncategorized activities; never offered as a choice. */
         const val GENERAL = "general"
@@ -22,7 +24,14 @@ data class ActivityType(val id: UUID, val code: String) {
          * Every category a user can pick: the presets minus [GENERAL]. Unsorted: pickers sort by
          * the translated name, which only the app knows.
          */
-        val pickableCodes: List<String> = listOf(PUZZLES, PLAYING, ANALYZING, OPENINGS, ENDGAMES, COACHING)
+        val pickableCodes: List<String> = listOf(PUZZLES, PLAYING, ANALYZING, OPENINGS, ENDGAMES, COACHING, STRATEGY, VISUALIZATION)
+
+        /**
+         * The focus areas Suggest a plan offers and the focus note may name (iOS
+         * `SuggestPlanSheet.focusOptions`, `FocusNoteInterpreter.FocusArea`). Strategy and
+         * Visualization stay out until a coach has weighed in on how to size them (iOS AGENTS.md §6).
+         */
+        val suggestableFocusCodes: List<String> = listOf(PUZZLES, PLAYING, ANALYZING, OPENINGS, ENDGAMES, COACHING)
 
         /**
          * The target types a plan block of this kind can have (iOS `targetCapability`): puzzles by

@@ -295,5 +295,7 @@ internal fun promptActivityName(code: String): String = when (code) {
     ActivityType.OPENINGS -> "Openings"
     ActivityType.ENDGAMES -> "Endgames"
     ActivityType.COACHING -> "Coaching"
+    ActivityType.STRATEGY -> "Strategy"
+    ActivityType.VISUALIZATION -> "Visualization"
     else -> "General"
 }

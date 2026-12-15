@@ -31,10 +31,10 @@ class AppDatabaseTest {
         db.lookupDao().seedPresetsIfNeeded()
 
         assertEquals(
-            setOf("puzzles", "playing", "analyzing", "openings", "endgames", "coaching", "general"),
+            setOf("puzzles", "playing", "analyzing", "openings", "endgames", "coaching", "strategy", "visualization", "general"),
             db.lookupDao().allActivityTypes().map { it.code }.toSet(),
         )
-        assertEquals(7, db.lookupDao().allActivityTypes().size)
+        assertEquals(9, db.lookupDao().allActivityTypes().size)
         assertEquals(
             setOf("book", "course", "video", "article", "lichess_study"),
             db.lookupDao().allResourceKinds().map { it.code }.toSet(),

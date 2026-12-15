@@ -6,9 +6,11 @@ import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.ManageSearch
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.automirrored.rounded.Article
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.GridOn
@@ -36,6 +38,8 @@ fun activityNameRes(code: String): Int = when (code) {
     ActivityType.OPENINGS -> R.string.activity_openings
     ActivityType.ENDGAMES -> R.string.activity_endgames
     ActivityType.COACHING -> R.string.activity_coaching
+    ActivityType.STRATEGY -> R.string.activity_strategy
+    ActivityType.VISUALIZATION -> R.string.activity_visualization
     else -> R.string.activity_general
 }
 
@@ -49,6 +53,8 @@ fun activityIcon(code: String): ImageVector = when (code) {
     ActivityType.OPENINGS -> Icons.Rounded.AccountTree
     ActivityType.ENDGAMES -> Icons.Rounded.Flag
     ActivityType.COACHING -> Icons.Rounded.School
+    ActivityType.STRATEGY -> Icons.Rounded.Lightbulb
+    ActivityType.VISUALIZATION -> Icons.Rounded.Visibility
     else -> Icons.Rounded.AllInclusive
 }
 
