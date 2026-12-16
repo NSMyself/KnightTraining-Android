@@ -11,6 +11,9 @@ apply here unchanged unless this file says otherwise. When porting a rule, port 
 too: the Core test suite is the conformance spec, so both platforms agree on goal crediting, week
 windows, the 48h first-week extension, time-control categories and the reminder policy.
 
+**Last iOS commit ported: `ceaa131` (2026-12-15).** The next sync starts from
+`git -C ~/Desktop/oathbreaker log ceaa131..HEAD`; update this line when it's done.
+
 When the two apps disagree, follow iOS (maintainer, 2026-11-25: "treat iOS as the reference")
 and say so, unless this file records a deliberate Android difference.
 
